@@ -4,8 +4,7 @@ import { updateMovie } from "../services/movies";
 import { getGenreNames, getLanguageNames } from "../services/tmdb";
 import { useParams } from 'react-router';
 import EditMovie from './EditMovie';
-import whiteBlueEye from '../assets/white-blue-eye.png';
-import whitePinkEye from '../assets/white-pink-eye.png';
+import SeenBadges from './SeenBadges';
 
 const Movie = () => {
   const params = useParams();
@@ -90,10 +89,7 @@ const Movie = () => {
               </div>
               <div className="movie-container">
               <img className="img-fluid mb-4" src={movie.fullPosterUrl}/>
-              <div className="watched-icons">
-                {movie.samHasSeen && <img className="img-fluid" src={whiteBlueEye} />}
-                {movie.mayaHasSeen && <img className="img-fluid" src={whitePinkEye} />}
-              </div>
+              <SeenBadges movie={movie} />
               <h5 className="mb-4">
                 {movie.title} ({movie.year}) &#x2022; {displayGenres(movie)} &#x2022; {timeConvert(movie.runtime)} &#x2022;  {languageMap[movie.language]}
                 </h5>
