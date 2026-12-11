@@ -20,3 +20,15 @@ a {
   text-decoration: none !important;
   color: white !important;
 }
+
+/* The random button in the nav should look exactly like the nav links next to
+   it, not like the form buttons styled by the global `button` rule in
+   components/style.css (which uses !important; the Tailwind move replaces it). */
+.navbar .nav-link-button {
+  margin: 0;
+  border: 0;
+  background: none;
+  padding: 0.5rem !important;
+  font-size: 1rem !important;
+  line-height: 1.5;
+}
