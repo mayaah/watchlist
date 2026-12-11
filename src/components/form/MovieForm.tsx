@@ -52,6 +52,7 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
   };
 
   return (
+    // `capitalize` is a deliberate look: typed text shows Title Case, but is saved as typed.
     <div className="mb-6 text-[17px] capitalize">
       <div className="mb-4">
         <label className="mr-4">
