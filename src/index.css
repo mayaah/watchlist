@@ -1,5 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;400;500;600;700&display=swap');
 
+/* Tailwind, alongside Bootstrap during the move (T12–T13).
+   - No preflight (Tailwind's base reset): it would restyle every page.
+   - source(none) + @source: only generate classes used in components/ui/, so
+     Tailwind classes named like Bootstrap ones (mb-3, mr-2, container…) can't
+     change existing pages. T13 removes Bootstrap and scans everything. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/ui";
+
+@theme {
+  --font-display: "Oswald", sans-serif;
+  --color-brand-blue: rgb(51 101 203);
+  --color-brand-purple: rgb(99 51 155);
+}
+
 body {
   margin: 0;
   font-family: "Oswald", sans-serif !important;
