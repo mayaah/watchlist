@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
+import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
 import SelectSearch from 'react-select-search';
 import { useNavigate } from "react-router";
 import 'react-select-search/style.css';
@@ -10,7 +11,7 @@ const TYPES = {
   TV: "tv",
 }
 
-const baseSearchUrl = "https://api.themoviedb.org/3/search/"
+const baseSearchUrl = `${TMDB_API_BASE}/search/`
 
 const EditMovie = (props) => {
   const initialMovieState = {
@@ -41,7 +42,7 @@ const EditMovie = (props) => {
       .then((data => setImageBaseUrl(data.images.base_url)));
   }, []);
 
-  const getConfiguration = () => fetch(`https://api.themoviedb.org/3/configuration?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
+  const getConfiguration = () => fetch(`${TMDB_API_BASE}/configuration?api_key=${TMDB_API_KEY}`)
       .then(res=>res.json());
 
   const handleInputChange = event => {
@@ -65,7 +66,7 @@ const EditMovie = (props) => {
 
   const getGenreOptions = () => {
     return new Promise((resolve, reject) => {
-      fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=abfd4e624c39e0d056de221df44caf93&language=en-US&page=1`)
+      fetch(`${TMDB_API_BASE}/genre/movie/list?api_key=${TMDB_API_KEY}&language=en-US&page=1`)
         .then(response => response.json())
         .then(data => {
             resolve(data.genres.map(
@@ -80,7 +81,7 @@ const EditMovie = (props) => {
 
    const getLanguageOptions = () => {
     return new Promise((resolve, reject) => {
-      fetch(`https://api.themoviedb.org/3/configuration/languages?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
+      fetch(`${TMDB_API_BASE}/configuration/languages?api_key=${TMDB_API_KEY}`)
         .then(response => response.json())
         .then(data => {
             resolve(data.map(
@@ -95,7 +96,7 @@ const EditMovie = (props) => {
 
   const getMovieOptions = query => {
     return new Promise((resolve, reject) => {
-      fetch(`${baseSearchUrl}movie?api_key=abfd4e624c39e0d056de221df44caf93&language=en-US&query=${query}&page=1`)
+      fetch(`${baseSearchUrl}movie?api_key=${TMDB_API_KEY}&language=en-US&query=${query}&page=1`)
         .then(response => response.json())
         .then(data => {
             setMovieSearchResults(data.results);
@@ -111,7 +112,7 @@ const EditMovie = (props) => {
 
   const getTvOptions = query => {
     return new Promise((resolve, reject) => {
-      fetch(`${baseSearchUrl}tv?api_key=abfd4e624c39e0d056de221df44caf93&language=en-US&query=${query}&page=1`)
+      fetch(`${baseSearchUrl}tv?api_key=${TMDB_API_KEY}&language=en-US&query=${query}&page=1`)
         .then(response => response.json())
         .then(data => {
             setMovieSearchResults(data.results);
@@ -126,22 +127,22 @@ const EditMovie = (props) => {
   }
 
   const getMovie = (id) => {
-    return fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=d3449ff6ec0c027623bf6b6f5fff78b3&language=en-US`)
+    return fetch(`${TMDB_API_BASE}/movie/${id}?api_key=${TMDB_API_KEY}&language=en-US`)
       .then(res=>res.json());
   };
 
   const getTvShow = (id) => {
-    return fetch(`https://api.themoviedb.org/3/tv/${id}?api_key=d3449ff6ec0c027623bf6b6f5fff78b3&language=en-US`)
+    return fetch(`${TMDB_API_BASE}/tv/${id}?api_key=${TMDB_API_KEY}&language=en-US`)
       .then(res=>res.json());
   };
 
   const getMovieTrailer = (id) => {
-    return fetch(`https://api.themoviedb.org/3/movie/${id}/videos?api_key=d3449ff6ec0c027623bf6b6f5fff78b3&language=en-US`)
+    return fetch(`${TMDB_API_BASE}/movie/${id}/videos?api_key=${TMDB_API_KEY}&language=en-US`)
       .then(res=>res.json());
     };
 
   const getTvTrailer = (id) => {
-    return fetch(`https://api.themoviedb.org/3/tv/${id}/videos?api_key=d3449ff6ec0c027623bf6b6f5fff78b3&language=en-US`)
+    return fetch(`${TMDB_API_BASE}/tv/${id}/videos?api_key=${TMDB_API_KEY}&language=en-US`)
       .then(res=>res.json());
   };
 

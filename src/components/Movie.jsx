@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
+import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
 import { useParams } from 'react-router';
 import EditMovie from './EditMovie';
 import whiteBlueEye from '../assets/white-blue-eye.png';
@@ -63,13 +64,13 @@ const Movie = () => {
     };
   }, [params]);
 
-  const getLanguages = () => fetch(`https://api.themoviedb.org/3/configuration/languages?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
+  const getLanguages = () => fetch(`${TMDB_API_BASE}/configuration/languages?api_key=${TMDB_API_KEY}`)
     .then(res=>res.json());
 
-  const getMovieGenres = () => fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
+  const getMovieGenres = () => fetch(`${TMDB_API_BASE}/genre/movie/list?api_key=${TMDB_API_KEY}`)
     .then(res=>res.json());
 
-  const getTvGenres = () => fetch(`https://api.themoviedb.org/3/genre/tv/list?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
+  const getTvGenres = () => fetch(`${TMDB_API_BASE}/genre/tv/list?api_key=${TMDB_API_KEY}`)
     .then(res=>res.json());
 
   const getAndSetLanguageMap = () => {

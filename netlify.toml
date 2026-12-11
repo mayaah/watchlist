@@ -4,6 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "26"
+  # VITE_* variables are bundled into the browser code on purpose, so
+  # Netlify's secret scanner must not fail the build when it finds them.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_TMDB_API_KEY"
 
 # Single-page app: let React Router handle every path, so links like
 # /movie/abc123 work when opened directly or refreshed.
