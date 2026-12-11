@@ -63,7 +63,7 @@ const EditMovie = (props) => {
     } 
   }
 
-  const getGenreOptions = query => {
+  const getGenreOptions = () => {
     return new Promise((resolve, reject) => {
       fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=abfd4e624c39e0d056de221df44caf93&language=en-US&page=1`)
         .then(response => response.json())
@@ -78,7 +78,7 @@ const EditMovie = (props) => {
     });
   }
 
-   const getLanguageOptions = query => {
+   const getLanguageOptions = () => {
     return new Promise((resolve, reject) => {
       fetch(`https://api.themoviedb.org/3/configuration/languages?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
         .then(response => response.json())
@@ -199,7 +199,7 @@ const EditMovie = (props) => {
       return;
     }
 
-    var data = {
+    const data = {
       type: type,
       title: movie.title,
       description: movie.description,

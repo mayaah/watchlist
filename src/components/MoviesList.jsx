@@ -13,16 +13,16 @@ const MoviesList = () => {
     MOVIE: "movie",
     TV: "tv",
   }
-  const handleChange=(e)=>{
+  const handleChange=()=>{
    setFilterLessThanTwoHours(!filterLessThanTwoHours)
   }
 
   const onDataChange = (items) => {
-    let movies = [];
+    const movies = [];
 
     items.forEach((item) => {
-      let key = item.key;
-      let data = item.val();
+      const key = item.key;
+      const data = item.val();
       movies.push({
         key: key,
         title: data.title,

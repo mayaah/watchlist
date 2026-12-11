@@ -8,7 +8,7 @@ import "firebase/compat/storage";
 // database URL, no auth required: anyone could read, edit or wipe the list.
 // Plan: add Firebase Auth (e.g. Google sign-in for Maya & Sam) and set rules so
 // only those accounts can write, e.g. ".write": "auth != null && auth.uid in [...]".
-let config = {
+const config = {
   apiKey: "AIzaSyBMTrMyMQ3nf5QHMEO3YxEwU-c7bZ_ZKwA",
   authDomain: "watchlist-e6c0d.firebaseapp.com",
   databaseURL: "https://watchlist-e6c0d-default-rtdb.firebaseio.com/",

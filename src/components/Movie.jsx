@@ -25,10 +25,10 @@ const Movie = () => {
   }
 
   const onDataChange = (item) => {
-    let key = item.key;
-    let data = item.val();
+    const key = item.key;
+    const data = item.val();
     if (data !== null) {
-      let movieState = {
+      const movieState = {
         key: key,
         title: data.title,
         description: data.description,
@@ -76,7 +76,7 @@ const Movie = () => {
     return new Promise((resolve, reject) => {
       getLanguages()
         .then(data => {
-          let returnObj = {}
+          const returnObj = {}
           data.map(({ iso_639_1, english_name  }) => (
             returnObj[iso_639_1] = english_name
           ))
@@ -91,7 +91,7 @@ const Movie = () => {
     return new Promise((resolve, reject) => {
       getMovieGenres()
         .then(data => {
-          let returnObj = {}
+          const returnObj = {}
           data.genres.map(({ id, name  }) => (
             returnObj[id] = name
           ))
@@ -105,7 +105,7 @@ const Movie = () => {
     return new Promise((resolve, reject) => {
       getTvGenres()
         .then(data => {
-          let returnObj = {}
+          const returnObj = {}
           data.genres.map(({ id, name  }) => (
             returnObj[id] = name
           ))

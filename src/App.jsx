@@ -14,15 +14,15 @@ function App() {
 
   const goToRandomMovie = () => {
     const randomIdx = Math.floor(Math.random() * movieKeys.length);
-    let randomMovieKey = movieKeys[randomIdx];
+    const randomMovieKey = movieKeys[randomIdx];
     navigate("/movie/" + randomMovieKey);
 
   };
 
   const onDataChange = (items) => {
     items.forEach((item) => {
-      let key = item.key;
-      let data = item.val();
+      const key = item.key;
+      const data = item.val();
       if (data.watchedDate === undefined ){
         movieKeys.push(key);
       }
