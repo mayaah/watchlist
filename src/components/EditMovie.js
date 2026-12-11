@@ -32,10 +32,7 @@ const EditMovie = (props) => {
   const [type, setType] = useState(TYPES.MOVIE)
   const [submitted, setSubmitted] = useState(false);
   const [movieSearchResults, setMovieSearchResults] = useState([]);
-  const [genreResults, setGenreResults] = useState([]);
-  const [showDropdown, setShowDropdown] = useState(false);
   const [imageBaseUrl, setImageBaseUrl] = useState("");
-  const [languages, setLanguages] = useState([]);
 
   const navigate = useNavigate();
 
@@ -71,7 +68,6 @@ const EditMovie = (props) => {
       fetch(`https://api.themoviedb.org/3/genre/movie/list?api_key=abfd4e624c39e0d056de221df44caf93&language=en-US&page=1`)
         .then(response => response.json())
         .then(data => {
-            setGenreResults(data.genres);
             resolve(data.genres.map(
               ({ id, name  }) => (
                 { value: id, name: name }
@@ -87,7 +83,6 @@ const EditMovie = (props) => {
       fetch(`https://api.themoviedb.org/3/configuration/languages?api_key=d3449ff6ec0c027623bf6b6f5fff78b3`)
         .then(response => response.json())
         .then(data => {
-            setLanguages(data);
             resolve(data.map(
               ({ iso_639_1, english_name  }) => (
                 { value: iso_639_1, name: english_name }

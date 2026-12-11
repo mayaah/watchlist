@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
-import {Route, Link, Routes, useParams} from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import EditMovie from './EditMovie';
 
-const Movie = (props) => {
+const Movie = () => {
   const params = useParams();
   const initialMovieState = {
     key: params.id,
@@ -12,7 +12,6 @@ const Movie = (props) => {
   };
   const [movie, setMovie] = useState(initialMovieState);
   const [isEditing, setIsEditing] = useState(false);
-  const [message, setMessage] = useState("");
   const [languageMap, setLanguageMap] = useState({});
   const [movieGenres, setMovieGenres] = useState({});
   const [tvGenres, setTvGenres] = useState({});
@@ -22,8 +21,6 @@ const Movie = (props) => {
     MOVIE: "movie",
     TV: "tv",
   }
-
-  // const { movie } = props;
 
   const onDataChange = (item) => {
     let key = item.key;
@@ -114,11 +111,6 @@ const Movie = (props) => {
         })
         .catch(reject);
     })
-  };
-
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
-    setMovie({ ...movie, [name]: value });
   };
 
   const updateWatched = () => {

@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "./App.css";
 import AddMovie from "./components/AddMovie";
 import MoviesList from "./components/MoviesList";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import MovieDataService from "./services/MovieService";
 import { faList, faPlus, faRandom } from '@fortawesome/free-solid-svg-icons'
 import Movie from "./components/Movie";
-import { useNavigate } from "react-router-dom";
 
 function App() {
   const [movieKeys, setMovieKeys] = useState([]);
@@ -22,8 +20,6 @@ function App() {
   };
 
   const onDataChange = (items) => {
-    let movies = [];
-
     items.forEach((item) => {
       let key = item.key;
       let data = item.val();
@@ -72,7 +68,6 @@ function App() {
         <Routes>
           <Route exact path="/" element={<MoviesList />} />
           <Route exact path="/movies" element={<MoviesList />} />
-          <Route exact path="/random" element={<Movie />} />
           <Route exact path="/add" element={<AddMovie />} />
           <Route exact path="/movie/:id" element={<Movie />} />
         </Routes>
