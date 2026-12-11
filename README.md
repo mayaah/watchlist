@@ -1,70 +1,111 @@
-# Getting Started with Create React App
+# Watchlist
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A shared watchlist of movies and TV shows for Sam and Maya. Search TMDB to add
+a title (the poster, runtime, genres and trailer fill in automatically), mark
+who has seen it, filter for something under two hours, or let the random
+button pick an unwatched title.
 
-## Available Scripts
+**Stack:** React 19 · TypeScript (strict) · Vite · React Router 7 ·
+Tailwind CSS 4 · Headless UI · Firebase Realtime Database · TMDB API ·
+Vitest + Testing Library · hosted on Netlify.
 
-In the project directory, you can run:
+## Getting started
 
-### `npm start`
+Requires Node 22.12 or newer (`.nvmrc` pins 26, which Netlify also uses).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```sh
+npm install
+cp .env.example .env.local   # then add your TMDB key, see below
+npm run dev                  # http://localhost:3000
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Environment variables
 
-### `npm test`
+| Variable | What it is |
+|---|---|
+| `VITE_TMDB_API_KEY` | A TMDB **v3** API key, from <https://www.themoviedb.org/settings/api>. |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Put it in `.env.local` (git-ignored). Vite reads env files only at startup, so
+restart `npm run dev` after changing it.
 
-### `npm run build`
+Anything starting with `VITE_` is built into the JavaScript the browser
+downloads, so it is **public**. That's fine for a free TMDB key; never put a
+real secret in a `VITE_` variable.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The Firebase config lives in `src/firebase.ts`. Firebase web config is meant to
+be public; access is controlled by the database rules.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Scripts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Command | What it does |
+|---|---|
+| `npm run dev` (or `npm start`) | Dev server with hot reload on port 3000. |
+| `npm run build` | Type-checks, then builds the site into `dist/`. |
+| `npm run preview` | Serves the `dist/` build locally, to check a production build. |
+| `npm run typecheck` | TypeScript only (`tsc`). |
+| `npm run lint` | ESLint (TypeScript, React hooks and Vite fast-refresh rules). |
+| `npm test` | Runs the tests once (Vitest + jsdom). |
+| `npm run test:watch` | Re-runs tests as files change. |
 
-### `npm run eject`
+Before pushing: `npm run typecheck && npm run lint && npm test && npm run build`.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Deploying (Netlify)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Netlify is connected to the GitHub repo:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+- **Pushing to `main` deploys the live site.**
+- **Every pull request gets a deploy preview**: a private URL with that
+  branch's build, linked from the PR. Try changes there before merging.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Build settings live in [`netlify.toml`](netlify.toml) and override the Netlify
+UI: build command, the `dist` publish folder, the Node version, and a redirect
+so links like `/movie/…` work when opened directly.
 
-## Learn More
+`VITE_TMDB_API_KEY` must also be set in Netlify (Site configuration →
+Environment variables, same value for all deploy contexts). After changing an
+env var there, trigger a new deploy; existing builds don't pick it up.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Don't set `NODE_ENV=production` in Netlify: it would skip the dev dependencies
+(TypeScript, Vite, Tailwind) the build needs.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Project structure
 
-### Code Splitting
+```
+src/
+  main.tsx, App.tsx      entry point, nav and routes
+  types.ts, config.ts    the Movie type; TMDB settings from env vars
+  firebase.ts            Firebase app + database
+  services/
+    movies.ts            all database reads/writes; normalizes stored records
+    tmdb.ts              all TMDB calls (search, details, genres, languages), cached
+  hooks/                 useMovies() / useMovie(key): live database subscriptions
+  utils/                 pure helpers: grouping/filtering, random pick, formatting
+  components/
+    MoviesList, MovieTile, SeenBadges   the list page
+    Movie                               the detail page
+    AddMovie, EditMovie                 Add page / edit mode, around…
+    form/                               …MovieForm, the TMDB search and pickers
+    ui/                                 Button, Input, Textarea, Toggle
+  index.css              Tailwind setup, theme (colors, Oswald) and base styles
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Tests sit next to the code they test (`*.test.ts(x)`). They never touch the
+real database or TMDB: both are mocked.
 
-### Analyzing the Bundle Size
+### Data
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Each title is stored under `movies/<key>` in the Realtime Database:
 
-### Making a Progressive Web App
+| Field | Type | Notes |
+|---|---|---|
+| `type` | `"movie"` \| `"tv"` | |
+| `title` | string | required |
+| `year`, `description`, `language`, `notes` | string | optional; `language` is an ISO 639-1 code like `en` |
+| `genres` | number[] | TMDB genre IDs (movie and TV genres are different lists) |
+| `runtime` | number | minutes; for TV, a typical episode |
+| `fullPosterUrl`, `trailerUrl` | string | optional |
+| `samHasSeen`, `mayaHasSeen` | boolean | |
+| `watchedDate` | number | milliseconds since 1970; set by **Mark as Watched** |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`services/movies.ts` (`toMovie`) tolerates older records, e.g. runtimes saved
+as text.
