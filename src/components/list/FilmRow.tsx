@@ -11,11 +11,11 @@ interface FilmRowProps {
   genreNames: Record<number, string>;
 }
 
-export function RowLink({ movie, children }: { movie: Movie; children: ReactNode }) {
+export function RowLink({ movie, children, className = "py-3" }: { movie: Movie; children: ReactNode; className?: string }) {
   return (
     <Link
       to={`/movie/${movie.key}`}
-      className="flex items-center gap-3.5 border-b border-divider py-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ink"
+      className={`flex items-center gap-3.5 border-b border-divider outline-offset-2 focus-visible:outline-2 focus-visible:outline-ink ${className}`}
     >
       {children}
     </Link>

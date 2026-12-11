@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import ToWatch from "./ToWatch";
-import Watched from "./Watched";
 
 const movies: Movie[] = [
   { key: "kane", type: "movie", title: "Citizen Kane", year: "1941", runtime: 119, genres: [18, 9648], mayaHasSeen: true },
@@ -53,7 +52,6 @@ const renderAt = (url = "/movies") =>
     <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/movies" element={<><ToWatch /><Where /></>} />
-        <Route path="/watched" element={<><Watched /><Where /></>} />
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
@@ -142,13 +140,5 @@ describe("To watch", () => {
     await user.click(screen.getByRole("button", { name: "New to both" }));
     await user.click(screen.getByRole("button", { name: "Pick a random film" }));
     expect(screen.getByTestId("where")).toHaveTextContent("/movie/jeanne");
-  });
-});
-
-describe("Watched (placeholder until R2)", () => {
-  it("shows watched titles under the same header", () => {
-    renderAt("/watched");
-    expect(screen.getByRole("link", { name: "Watched 1" })).toHaveAttribute("aria-current", "page");
-    expect(titles()).toEqual(["Already Seen"]);
   });
 });
