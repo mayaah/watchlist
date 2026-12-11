@@ -1,27 +1,16 @@
 import React, { useState } from "react";
 import { createMovie, removeMovie, updateMovie as saveMovieChanges } from "../services/movies";
-import {
-  getGenres,
-  getLanguages,
-  getPosterUrl,
-  getRuntime,
-  getTrailerUrl,
-  searchTitles,
-} from "../services/tmdb";
-import SelectSearch from 'react-select-search';
+import { getPosterUrl, getRuntime, getTrailerUrl } from "../services/tmdb";
 import { useNavigate } from "react-router";
-import 'react-select-search/style.css';
+import GenrePicker from "./form/GenrePicker";
+import LanguagePicker from "./form/LanguagePicker";
+import TitleSearch from "./form/TitleSearch";
 import './style.css';
 
 const TYPES = {
   MOVIE: "movie",
   TV: "tv",
 }
-
-// react-select-search loops forever on React 19 ("Maximum update depth
-// exceeded") unless it gets an `options` prop that keeps the same identity
-// between renders. Options are still loaded through getOptions.
-const NO_STATIC_OPTIONS = [];
 
 const EditMovie = (props) => {
   const initialMovieState = {
@@ -42,7 +31,6 @@ const EditMovie = (props) => {
   const [movie, setMovie] = useState(initialMovieState);
   const [type, setType] = useState(TYPES.MOVIE)
   const [submitted, setSubmitted] = useState(false);
-  const [movieSearchResults, setMovieSearchResults] = useState([]);
 
   const navigate = useNavigate();
 
@@ -57,31 +45,7 @@ const EditMovie = (props) => {
   };
 
 
-  const getOptions = async (query) => {
-    const results = await searchTitles(type, query);
-    setMovieSearchResults(results);
-    return results.map(({ id, title, year }) => ({
-      value: id,
-      name: year ? `${title} (${year})` : title,
-    }));
-  };
-
-  const getGenreOptions = async () => {
-    const genres = await getGenres(TYPES.MOVIE);
-    return genres.map(({ id, name }) => ({ value: id, name }));
-  };
-
-  const getLanguageOptions = async () => {
-    const languages = await getLanguages();
-    return languages.map(({ iso_639_1, english_name }) => ({
-      value: iso_639_1,
-      name: english_name,
-    }));
-  };
-
-  const onMovieSelect = async (movieId) => {
-    const selected = movieSearchResults.find((result) => result.id === Number(movieId));
-    if (!selected) return;
+  const onMovieSelect = async (selected) => {
 
     // Each lookup is optional: a title with no trailer or runtime on TMDB
     // still fills in everything else.
@@ -219,14 +183,7 @@ const EditMovie = (props) => {
               TV
             </label>
           </div>
-          <SelectSearch
-            options={NO_STATIC_OPTIONS}
-            getOptions={getOptions} 
-            search={true}
-            name="language" 
-            placeholder={type === TYPES.MOVIE ? 'Search for a movie' : 'Search for a TV show'}
-            onChange={onMovieSelect}
-          />
+          <TitleSearch key={type} type={type} onSelect={onMovieSelect} />
           <div className="form-group mt-4 mb-3">
             <label htmlFor="title">Title</label>
             <input
@@ -264,26 +221,18 @@ const EditMovie = (props) => {
           </div>
           <div className="form-group mb-3">
             <label htmlFor="genres">Genres</label>
-            <SelectSearch
-              options={NO_STATIC_OPTIONS}
-              value={movie.genres}
-              getOptions={getGenreOptions} 
-              search={true}
-              name="language"
-              multiple
-              placeholder={"Search for genres"}
+            <GenrePicker
+              id="genres"
+              type={TYPES.MOVIE}
+              value={movie.genres ?? []}
               onChange={onGenreSelect}
             />
           </div>
           <div className="form-group mb-3">
             <label htmlFor="language">Language</label>
-            <SelectSearch
-              options={NO_STATIC_OPTIONS}
+            <LanguagePicker
+              id="language"
               value={movie.language}
-              getOptions={getLanguageOptions} 
-              search={true}
-              name="language"
-              placeholder={"Search for languages"}
               onChange={onLanguageSelect}
             />
           </div>

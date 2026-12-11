@@ -59,10 +59,10 @@ describe("App", () => {
   });
 
   it("renders the Add page and its TMDB search without looping", async () => {
-    // react-select-search can loop forever on React 19 (see EditMovie.jsx);
-    // React reports that as "Maximum update depth exceeded".
-    // Throwing from the error log aborts the loop, so the test fails instead
-    // of hanging the runner.
+    // Guards against render loops on the form, which React reports as
+    // "Maximum update depth exceeded" (the old search-box library had one on
+    // React 19). Throwing from the error log aborts a loop, so the test fails
+    // instead of hanging the runner.
     vi.spyOn(console, "error").mockImplementation((message) => {
       if (String(message).includes("Maximum update depth")) {
         throw new Error("Render loop: Maximum update depth exceeded");
