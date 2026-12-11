@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import MovieDataService from "../services/MovieService";
+import { useMovies } from "../hooks/useMovies";
 import MovieTile from "./MovieTile";
 
 const MoviesList = () => {
-  const [movies, setMovies] = useState([]);
+  const { movies } = useMovies();
   const [actualMovies, setActualMovies] = useState([]);
   const [filterLessThanTwoHours, setFilterLessThanTwoHours] = useState(false);
   const [tvShows, setTvShows] = useState([]);
@@ -16,36 +16,6 @@ const MoviesList = () => {
   const handleChange=()=>{
    setFilterLessThanTwoHours(!filterLessThanTwoHours)
   }
-
-  const onDataChange = (items) => {
-    const movies = [];
-
-    items.forEach((item) => {
-      const key = item.key;
-      const data = item.val();
-      movies.push({
-        key: key,
-        title: data.title,
-        description: data.description,
-        type: data.type,
-        fullPosterUrl: data.fullPosterUrl,
-        mayaHasSeen: data.mayaHasSeen,
-        samHasSeen: data.samHasSeen,
-        watchedDate: data.watchedDate,
-        runtime: data.runtime,
-      });
-    });
-
-    setMovies(movies);
-  };
-
-  useEffect(() => {
-    MovieDataService.getAll().on("value", onDataChange);
-
-    return () => {
-      MovieDataService.getAll().off("value", onDataChange);
-    };
-  }, []);
 
   useEffect(() => {
     let filteredMovies = movies;

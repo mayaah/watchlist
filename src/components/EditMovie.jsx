@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import MovieDataService from "../services/MovieService";
+import { createMovie, removeMovie, updateMovie as saveMovieChanges } from "../services/movies";
 import {
   getGenres,
   getLanguages,
@@ -134,7 +134,7 @@ const EditMovie = (props) => {
       notes: movie.notes,
     };
 
-    MovieDataService.create(data)
+    createMovie(data)
       .then(() => {
         setSubmitted(true);
       })
@@ -164,7 +164,7 @@ const EditMovie = (props) => {
       notes: movie.notes,
     };
 
-    MovieDataService.update(movie.key, data)
+    saveMovieChanges(movie.key, data)
       .then(() => {
         return navigate("/movies");
       })
@@ -174,7 +174,7 @@ const EditMovie = (props) => {
   };
 
   const deleteMovie = () => {
-    MovieDataService.remove(movie.key)
+    removeMovie(movie.key)
       .then(() => {
         return navigate("/movies");
       })

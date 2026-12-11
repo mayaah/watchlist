@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import MovieDataService from "../services/MovieService";
+import { useMovie } from "../hooks/useMovie";
+import { updateMovie } from "../services/movies";
 import { getGenreNames, getLanguageNames } from "../services/tmdb";
 import { useParams } from 'react-router';
 import EditMovie from './EditMovie';
@@ -8,48 +9,16 @@ import whitePinkEye from '../assets/white-pink-eye.png';
 
 const Movie = () => {
   const params = useParams();
-  const initialMovieState = {
-    key: params.id,
-    title: "",
-    description: "",
-  };
-  const [movie, setMovie] = useState(initialMovieState);
+  const { movie, loading: isLoading } = useMovie(params.id);
   const [isEditing, setIsEditing] = useState(false);
   const [languageMap, setLanguageMap] = useState({});
   const [movieGenres, setMovieGenres] = useState({});
   const [tvGenres, setTvGenres] = useState({});
-  const [isLoading, setIsLoading] = useState(true);
 
   const TYPES = {
     MOVIE: "movie",
     TV: "tv",
   }
-
-  const onDataChange = (item) => {
-    const key = item.key;
-    const data = item.val();
-    if (data !== null) {
-      const movieState = {
-        key: key,
-        title: data.title,
-        description: data.description,
-        fullPosterUrl: data.fullPosterUrl,
-        genres: data.genres,
-        language: data.language,
-        mayaHasSeen: data.mayaHasSeen,
-        samHasSeen: data.samHasSeen,
-        runtime: data.runtime,
-        trailerUrl: data.trailerUrl,
-        type: data.type,
-        year: data.year,
-        watchedDate: data.watchedDate,
-        notes: data.notes,
-      };
-      setMovie(movieState);
-    }
-
-    setIsLoading(false);
-  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -58,23 +27,11 @@ const Movie = () => {
     getLanguageNames().then(setLanguageMap).catch(console.error);
     getGenreNames(TYPES.MOVIE).then(setMovieGenres).catch(console.error);
     getGenreNames(TYPES.TV).then(setTvGenres).catch(console.error);
-
-    MovieDataService.get(params.id).on("value", onDataChange);
-
-    return () => {
-      MovieDataService.get(params.id).off("value", onDataChange);
-    };
-  }, [params]);
+  }, [params.id]);
 
   const updateWatched = () => {
-    const timestamp = Date.now()
-    MovieDataService.update(movie.key, { watchedDate: timestamp })
-      .then(() => {
-        setMovie({ ...movie, watchedDate: timestamp });
-      })
-      .catch((e) => {
-        console.log(e);
-      });
+    // The live subscription picks up the change, so no local state to update.
+    updateMovie(movie.key, { watchedDate: Date.now() }).catch(console.error);
   };
 
   const timeConvert = (number) => {
@@ -96,9 +53,12 @@ const Movie = () => {
   };
 
   const setUpEditing = () => {
-    MovieDataService.get(params.id).off("value", onDataChange);
     setIsEditing(true);
   };
+
+  if (!isLoading && !movie) {
+    return <div className="mt-4 mb-4">This title isn't on the watchlist (anymore).</div>;
+  }
 
   return (
     <div style={{marginBottom: "75px"}}>

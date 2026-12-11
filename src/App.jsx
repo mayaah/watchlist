@@ -1,43 +1,24 @@
-import React, { useState, useEffect } from "react";
 import { Routes, Route, Link, useNavigate } from "react-router";
 import "bootstrap/dist/css/bootstrap.min.css";
 import AddMovie from "./components/AddMovie";
 import MoviesList from "./components/MoviesList";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import MovieDataService from "./services/MovieService";
+import { useMovies } from "./hooks/useMovies";
 import { faList, faPlus, faRandom } from '@fortawesome/free-solid-svg-icons'
 import Movie from "./components/Movie";
 
 function App() {
-  const [movieKeys, setMovieKeys] = useState([]);
+  const { movies } = useMovies();
   const navigate = useNavigate();
 
+  // Pick from the current list at click time, so it's never stale and never
+  // includes titles that have been marked as watched.
   const goToRandomMovie = () => {
-    const randomIdx = Math.floor(Math.random() * movieKeys.length);
-    const randomMovieKey = movieKeys[randomIdx];
-    navigate("/movie/" + randomMovieKey);
-
+    const unwatched = movies.filter((movie) => movie.watchedDate === undefined);
+    if (unwatched.length === 0) return;
+    const pick = unwatched[Math.floor(Math.random() * unwatched.length)];
+    navigate("/movie/" + pick.key);
   };
-
-  const onDataChange = (items) => {
-    items.forEach((item) => {
-      const key = item.key;
-      const data = item.val();
-      if (data.watchedDate === undefined ){
-        movieKeys.push(key);
-      }
-    });
-
-    setMovieKeys(movieKeys);
-  };
-
-  useEffect(() => {
-    MovieDataService.getAll().on("value", onDataChange);
-
-    return () => {
-      MovieDataService.getAll().off("value", onDataChange);
-    };
-  }, []);
 
   return (
     <div>

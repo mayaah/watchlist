@@ -3,19 +3,26 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
-// Never talk to the real Firebase database from tests: replace the
-// service with a fake "movies" ref that immediately reports two titles.
-vi.mock("./services/MovieService", () => {
-  const items = [
-    { key: "a", val: () => ({ title: "Alien", type: "movie" }) },
-    { key: "b", val: () => ({ title: "Severance", type: "tv" }) },
+// Never talk to the real Firebase database from tests: replace the movies
+// service with one that immediately reports two titles.
+vi.mock("./services/movies", () => {
+  const movies = [
+    { key: "a", type: "movie", title: "Alien" },
+    { key: "b", type: "tv", title: "Severance" },
   ];
-  const ref = {
-    on: (_event: string, callback: (snapshot: typeof items) => void) =>
-      callback(items),
-    off: () => {},
+  return {
+    subscribeAll: (onChange: (list: typeof movies) => void) => {
+      onChange(movies);
+      return () => {};
+    },
+    subscribeOne: (key: string, onChange: (movie: unknown) => void) => {
+      onChange(movies.find((m) => m.key === key) ?? null);
+      return () => {};
+    },
+    createMovie: vi.fn(),
+    updateMovie: vi.fn(),
+    removeMovie: vi.fn(),
   };
-  return { default: { getAll: () => ref, get: () => ref } };
 });
 
 // Fake TMDB responses for the Add page.
