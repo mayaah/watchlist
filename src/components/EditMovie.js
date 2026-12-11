@@ -199,6 +199,11 @@ const EditMovie = (props) => {
   }
 
   const saveMovie= () => {
+    // Don't save blank entries (e.g. Submit pressed before picking a result).
+    if (!movie.title || !movie.title.trim()) {
+      return;
+    }
+
     var data = {
       type: type,
       title: movie.title,
@@ -446,7 +451,11 @@ const EditMovie = (props) => {
             />
           </div>
           {props.isNew ? (
-            <button onClick={saveMovie} className="badge mt-4">
+            <button
+              onClick={saveMovie}
+              className="badge mt-4"
+              disabled={!movie.title || !movie.title.trim()}
+            >
               Submit
             </button>
           ) : (

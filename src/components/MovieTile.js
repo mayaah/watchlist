@@ -12,7 +12,13 @@ const MovieTile = (props) => {
             {props.movies.map((movie, index) => (
               <div className="col-sm-4 col-4" key={index}>
                 <Link to={"/movie/" + movie.key}>
-                  <img className="img-fluid" style={{ display: "block", margin: "0 auto", width: "200px"}} src={movie.fullPosterUrl}/>
+                  {movie.fullPosterUrl ? (
+                    <img className="img-fluid" style={{ display: "block", margin: "0 auto", width: "200px"}} src={movie.fullPosterUrl} alt={movie.title}/>
+                  ) : (
+                    <div className="poster-placeholder">
+                      <span>{movie.title || "Untitled"}</span>
+                    </div>
+                  )}
                 </Link>
                 <div className="watched-icons">
                   {movie.samHasSeen && <img className="img-fluid" src={require('../assets/white-blue-eye.png')} />}
