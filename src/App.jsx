@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useNavigate } from "react-router";
 import "bootstrap/dist/css/bootstrap.min.css";
 import AddMovie from "./components/AddMovie";
 import MoviesList from "./components/MoviesList";
@@ -66,10 +66,10 @@ function App() {
           <h1 style={{textAlign: "center"}}>WATCHLIST</h1>
         </Link> 
         <Routes>
-          <Route exact path="/" element={<MoviesList />} />
-          <Route exact path="/movies" element={<MoviesList />} />
-          <Route exact path="/add" element={<AddMovie />} />
-          <Route exact path="/movie/:id" element={<Movie />} />
+          <Route path="/" element={<MoviesList />} />
+          <Route path="/movies" element={<MoviesList />} />
+          <Route path="/add" element={<AddMovie />} />
+          <Route path="/movie/:id" element={<Movie />} />
         </Routes>
       </div>
     </div>

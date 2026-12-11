@@ -1,4 +1,4 @@
-import {Link} from 'react-router-dom';
+import {Link} from 'react-router';
 import whiteBlueEye from '../assets/white-blue-eye.png';
 import whitePinkEye from '../assets/white-pink-eye.png';
 

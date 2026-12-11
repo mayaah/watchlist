@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
 import SelectSearch from 'react-select-search';
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import 'react-select-search/style.css';
 import './style.css';
 

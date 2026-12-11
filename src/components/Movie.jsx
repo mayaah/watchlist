@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import EditMovie from './EditMovie';
 import whiteBlueEye from '../assets/white-blue-eye.png';
 import whitePinkEye from '../assets/white-pink-eye.png';
