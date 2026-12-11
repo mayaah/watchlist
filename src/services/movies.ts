@@ -101,7 +101,13 @@ export async function createMovie(data: MovieInput): Promise<string> {
   return newRef.key ?? "";
 }
 
-export function updateMovie(key: string, data: Partial<MovieInput>): Promise<void> {
+/**
+ * Fields to change on a title. `null` removes a field (e.g. a runtime that was
+ * cleared in the form); `undefined` / missing leaves it unchanged.
+ */
+export type MovieUpdate = { [K in keyof MovieInput]?: MovieInput[K] | null };
+
+export function updateMovie(key: string, data: MovieUpdate): Promise<void> {
   return updateRef(child(moviesRef, key), withoutUndefined(data));
 }
 

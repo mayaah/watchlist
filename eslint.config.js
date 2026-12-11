@@ -20,14 +20,4 @@ export default tseslint.config(
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-  {
-    // TEMPORARY: the legacy .jsx components break these React rules in ways
-    // that are fixed when they're rewritten in TypeScript (refactor tasks
-    // T8-T11). Report them as warnings until then, then delete this block.
-    files: ["src/**/*.jsx"],
-    rules: {
-      "react-hooks/immutability": "warn",
-      "react-hooks/set-state-in-effect": "warn",
-    },
-  },
 );

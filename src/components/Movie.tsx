@@ -64,7 +64,7 @@ export default function Movie() {
     <div style={{ marginBottom: "75px" }}>
       {isEditing ? (
         <div className="edit-form">
-          <EditMovie movie={movie} isNew={false} />
+          <EditMovie movie={movie} />
         </div>
       ) : (
         <>
