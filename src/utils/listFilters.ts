@@ -1,0 +1,55 @@
+import type { MediaType, Movie } from "../types";
+
+/** The filter chips on the To watch list; only one can be active. */
+export type ListFilter =
+  | { kind: "underTwoHours" }
+  | { kind: "newToBoth" }
+  | { kind: "samNotSeen" }
+  | { kind: "mayaNotSeen" }
+  | { kind: "genre"; genreId: number };
+
+export const isWatched = (movie: Movie) => movie.watchedDate !== undefined;
+
+/** Unwatched titles of one type, in database order. */
+export const toWatchOf = (movies: Movie[], type: MediaType) =>
+  movies.filter((movie) => movie.type === type && !isWatched(movie));
+
+/** Watched titles of one type, in database order. */
+export const watchedOf = (movies: Movie[], type: MediaType) =>
+  movies.filter((movie) => movie.type === type && isWatched(movie));
+
+/** Lowercase without accents, so "amelie" finds "Amélie". */
+const fold = (text: string) =>
+  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+export function matchesSearch(movie: Movie, query: string): boolean {
+  const q = fold(query);
+  return q === "" || fold(movie.title).includes(q);
+}
+
+export function matchesFilter(movie: Movie, filter: ListFilter | null): boolean {
+  if (!filter) return true;
+  switch (filter.kind) {
+    case "underTwoHours":
+      // For TV, the runtime is one episode.
+      return movie.runtime !== undefined && movie.runtime < 120;
+    case "newToBoth":
+      return !movie.samHasSeen && !movie.mayaHasSeen;
+    case "samNotSeen":
+      return !movie.samHasSeen;
+    case "mayaNotSeen":
+      return !movie.mayaHasSeen;
+    case "genre":
+      return (movie.genres ?? []).includes(filter.genreId);
+  }
+}
+
+/** Every genre ID used by these titles (for the Genre menu). */
+export function genreIdsIn(movies: Movie[]): number[] {
+  return [...new Set(movies.flatMap((movie) => movie.genres ?? []))];
+}
+
+/** A random item, or undefined for an empty list. `random` is injectable for tests. */
+export function pickRandom<T>(items: T[], random: () => number = Math.random): T | undefined {
+  return items.length === 0 ? undefined : items[Math.floor(random() * items.length)];
+}

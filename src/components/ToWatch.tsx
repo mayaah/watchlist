@@ -1,0 +1,92 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+import { useGenreNames } from "../hooks/useGenreNames";
+import { useMediaType } from "../hooks/useMediaType";
+import { useMovies } from "../hooks/useMovies";
+import {
+  genreIdsIn,
+  type ListFilter,
+  matchesFilter,
+  matchesSearch,
+  pickRandom,
+  toWatchOf,
+  watchedOf,
+} from "../utils/listFilters";
+import FilmRow from "./list/FilmRow";
+import FilterChips from "./list/FilterChips";
+import { ShuffleIcon } from "./list/icons";
+import ListLayout from "./list/ListLayout";
+import SearchField from "./list/SearchField";
+
+/** The To watch list (`/`, `/movies`). */
+export default function ToWatch() {
+  const { movies, loading } = useMovies();
+  const [type, setType] = useMediaType();
+  const genreNames = useGenreNames(type);
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<ListFilter | null>(null);
+
+  const toWatch = useMemo(() => toWatchOf(movies, type), [movies, type]);
+  const shown = useMemo(
+    () => toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, filter)),
+    [toWatch, query, filter],
+  );
+  const genres = useMemo(
+    () =>
+      genreIdsIn(toWatch)
+        .filter((id) => genreNames[id])
+        .map((id) => ({ id, name: genreNames[id] }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [toWatch, genreNames],
+  );
+
+  const changeType = (next: typeof type) => {
+    setType(next);
+    setFilter(null); // genre IDs differ between films and TV
+  };
+
+  // Random pick from what's on screen, so it respects search and filters.
+  const shuffle = () => {
+    const pick = pickRandom(shown);
+    if (pick) navigate(`/movie/${pick.key}`);
+  };
+
+  return (
+    <ListLayout
+      tab="toWatch"
+      type={type}
+      onTypeChange={changeType}
+      counts={{ toWatch: toWatch.length, watched: watchedOf(movies, type).length }}
+      controls={
+        <>
+          <div className="flex gap-2">
+            <SearchField label="Search to watch" value={query} onChange={setQuery} />
+            <button
+              type="button"
+              aria-label={type === "tv" ? "Pick a random show" : "Pick a random film"}
+              title={type === "tv" ? "Pick a random show" : "Pick a random film"}
+              onClick={shuffle}
+              disabled={shown.length === 0}
+              className="flex size-[46px] flex-none items-center justify-center rounded-xl border border-line bg-surface text-ink disabled:opacity-40"
+            >
+              <ShuffleIcon />
+            </button>
+          </div>
+          <FilterChips value={filter} onChange={setFilter} genres={genres} />
+        </>
+      }
+    >
+      {shown.map((movie) => (
+        <FilmRow key={movie.key} movie={movie} genreNames={genreNames} />
+      ))}
+      {!loading && shown.length === 0 && (
+        <p className="my-12 text-center text-[15px] text-muted">
+          {toWatch.length === 0
+            ? `Nothing to watch yet. Add ${type === "tv" ? "a show" : "a film"} with +.`
+            : "Nothing matches that filter."}
+        </p>
+      )}
+    </ListLayout>
+  );
+}

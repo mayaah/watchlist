@@ -22,3 +22,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Design mockups and handoff (local reference only)
+/design/watchlist-redesign/

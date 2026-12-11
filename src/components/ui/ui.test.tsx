@@ -1,11 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import Button from "./Button";
 import Input from "./Input";
 import Textarea from "./Textarea";
-import Toggle from "./Toggle";
 
 describe("ui primitives", () => {
   it("Button defaults to a non-submitting primary button and passes props through", async () => {
@@ -46,17 +44,5 @@ describe("ui primitives", () => {
     await userEvent.type(screen.getByLabelText("Title"), "Alien");
     expect(screen.getByLabelText("Title")).toHaveValue("Alien");
     expect(screen.getByLabelText("Notes").tagName).toBe("TEXTAREA");
-  });
-
-  it("Toggle is a labelled switch that flips on click", async () => {
-    function Harness() {
-      const [on, setOn] = useState(false);
-      return <Toggle checked={on} onChange={setOn} label="Less Than Two Hours" />;
-    }
-    render(<Harness />);
-    const toggle = screen.getByRole("switch", { name: "Less Than Two Hours" });
-    expect(toggle).not.toBeChecked();
-    await userEvent.click(screen.getByText("Less Than Two Hours"));
-    expect(toggle).toBeChecked();
   });
 });

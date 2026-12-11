@@ -1,0 +1,43 @@
+// Small stroke icons from the design mockups. All are decorative: the button
+// or link around them carries the accessible name.
+
+const svg = (size: number, strokeWidth: number) => ({
+  "aria-hidden": true,
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+});
+
+export const PlusIcon = () => (
+  <svg {...svg(22, 2.5)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+export const SearchIcon = () => (
+  <svg {...svg(18, 2)}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+);
+
+export const ShuffleIcon = () => (
+  <svg {...svg(19, 2)}>
+    <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+    <path d="m18 2 4 4-4 4" />
+    <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+    <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+    <path d="m18 14 4 4-4 4" />
+  </svg>
+);
+
+export const ChevronRightIcon = () => (
+  <svg {...svg(18, 2)} className="flex-none text-subtle">
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
