@@ -1,6 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import MovieDataService from "../services/MovieService";
-import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
+import {
+  getGenres,
+  getLanguages,
+  getPosterUrl,
+  getRuntime,
+  getTrailerUrl,
+  searchTitles,
+} from "../services/tmdb";
 import SelectSearch from 'react-select-search';
 import { useNavigate } from "react-router";
 import 'react-select-search/style.css';
@@ -10,8 +17,6 @@ const TYPES = {
   MOVIE: "movie",
   TV: "tv",
 }
-
-const baseSearchUrl = `${TMDB_API_BASE}/search/`
 
 // react-select-search loops forever on React 19 ("Maximum update depth
 // exceeded") unless it gets an `options` prop that keeps the same identity
@@ -38,17 +43,8 @@ const EditMovie = (props) => {
   const [type, setType] = useState(TYPES.MOVIE)
   const [submitted, setSubmitted] = useState(false);
   const [movieSearchResults, setMovieSearchResults] = useState([]);
-  const [imageBaseUrl, setImageBaseUrl] = useState("");
 
   const navigate = useNavigate();
-
-  useEffect(() => {
-    getConfiguration()
-      .then((data => setImageBaseUrl(data.images.base_url)));
-  }, []);
-
-  const getConfiguration = () => fetch(`${TMDB_API_BASE}/configuration?api_key=${TMDB_API_KEY}`)
-      .then(res=>res.json());
 
   const handleInputChange = event => {
     const { name, value } = event.target;
@@ -61,135 +57,53 @@ const EditMovie = (props) => {
   };
 
 
-  const getOptions = query => {
-    if (type == TYPES.MOVIE) {
-      return getMovieOptions(query);
-    } else if (type == TYPES.TV) {
-      return getTvOptions(query);
-    } 
-  }
-
-  const getGenreOptions = () => {
-    return new Promise((resolve, reject) => {
-      fetch(`${TMDB_API_BASE}/genre/movie/list?api_key=${TMDB_API_KEY}&language=en-US&page=1`)
-        .then(response => response.json())
-        .then(data => {
-            resolve(data.genres.map(
-              ({ id, name  }) => (
-                { value: id, name: name }
-              ) 
-            ))
-        })
-        .catch(reject);
-    });
-  }
-
-   const getLanguageOptions = () => {
-    return new Promise((resolve, reject) => {
-      fetch(`${TMDB_API_BASE}/configuration/languages?api_key=${TMDB_API_KEY}`)
-        .then(response => response.json())
-        .then(data => {
-            resolve(data.map(
-              ({ iso_639_1, english_name  }) => (
-                { value: iso_639_1, name: english_name }
-              ) 
-            ))
-        })
-        .catch(reject);
-    });
-  }
-
-  const getMovieOptions = query => {
-    return new Promise((resolve, reject) => {
-      fetch(`${baseSearchUrl}movie?api_key=${TMDB_API_KEY}&language=en-US&query=${query}&page=1`)
-        .then(response => response.json())
-        .then(data => {
-            setMovieSearchResults(data.results);
-            resolve(data.results.map(
-              ({ id, title, release_date }) => (
-                { value: id, name: title + `(${getReleaseYear(release_date)})` }
-              )
-            ))    
-        })
-        .catch(reject);
-    });
-  }
-
-  const getTvOptions = query => {
-    return new Promise((resolve, reject) => {
-      fetch(`${baseSearchUrl}tv?api_key=${TMDB_API_KEY}&language=en-US&query=${query}&page=1`)
-        .then(response => response.json())
-        .then(data => {
-            setMovieSearchResults(data.results);
-            resolve(data.results.map(
-              ({ id, name, first_air_date }) => (
-                { value: id, name: name + `(${getReleaseYear(first_air_date)})` }
-              )
-            ))
-        })
-        .catch(reject);
-    });
-  }
-
-  const getMovie = (id) => {
-    return fetch(`${TMDB_API_BASE}/movie/${id}?api_key=${TMDB_API_KEY}&language=en-US`)
-      .then(res=>res.json());
+  const getOptions = async (query) => {
+    const results = await searchTitles(type, query);
+    setMovieSearchResults(results);
+    return results.map(({ id, title, year }) => ({
+      value: id,
+      name: year ? `${title} (${year})` : title,
+    }));
   };
 
-  const getTvShow = (id) => {
-    return fetch(`${TMDB_API_BASE}/tv/${id}?api_key=${TMDB_API_KEY}&language=en-US`)
-      .then(res=>res.json());
+  const getGenreOptions = async () => {
+    const genres = await getGenres(TYPES.MOVIE);
+    return genres.map(({ id, name }) => ({ value: id, name }));
   };
 
-  const getMovieTrailer = (id) => {
-    return fetch(`${TMDB_API_BASE}/movie/${id}/videos?api_key=${TMDB_API_KEY}&language=en-US`)
-      .then(res=>res.json());
-    };
-
-  const getTvTrailer = (id) => {
-    return fetch(`${TMDB_API_BASE}/tv/${id}/videos?api_key=${TMDB_API_KEY}&language=en-US`)
-      .then(res=>res.json());
+  const getLanguageOptions = async () => {
+    const languages = await getLanguages();
+    return languages.map(({ iso_639_1, english_name }) => ({
+      value: iso_639_1,
+      name: english_name,
+    }));
   };
 
-  const average = array => array.reduce((a, b) => a + b) / array.length;
+  const onMovieSelect = async (movieId) => {
+    const selected = movieSearchResults.find((result) => result.id === Number(movieId));
+    if (!selected) return;
 
-  const onMovieSelect = (movieId) => {
-    const selectedMovie = movieSearchResults.find(movie => movie.id == movieId)
-    if (type == TYPES.MOVIE) {
-      getMovie(selectedMovie.id).then(fullMovieData => {
-        getMovieTrailer(selectedMovie.id).then(movieTrailerData => {
-          setMovie({
-            ...movie,
-            title: selectedMovie.title,
-            description: selectedMovie.overview,
-            genres: selectedMovie.genre_ids,
-            language: selectedMovie.original_language,
-            year: getReleaseYear(selectedMovie.release_date),
-            runtime: fullMovieData.runtime,
-            fullPosterUrl: `${imageBaseUrl}w500${selectedMovie.poster_path}`,
-            trailerUrl: `https://www.youtube.com/embed/${movieTrailerData.results.filter(result => result.site == "YouTube")[0].key}`, 
-          })
-        });
-      })
-      
-    } else if (type == TYPES.TV) {
-      getTvShow(selectedMovie.id).then(fullTvData => {
-        getTvTrailer(selectedMovie.id).then(tvTrailerData => {
-          setMovie({
-            ...movie,
-            title: selectedMovie.name,
-            description: selectedMovie.overview,
-            genres: selectedMovie.genre_ids,
-            language: selectedMovie.original_language,
-            year: getReleaseYear(selectedMovie.first_air_date),
-            runtime: average(fullTvData.episode_run_time),
-            fullPosterUrl: `${imageBaseUrl}w500${selectedMovie.poster_path}`,
-            trailerUrl: `https://www.youtube.com/embed/${tvTrailerData.results.filter(result => result.site == "YouTube")[0].key}`, 
-          })
-        });
-      })
-    }
-  }
+    // Each lookup is optional: a title with no trailer or runtime on TMDB
+    // still fills in everything else.
+    const [runtime, trailerUrl, posterUrl] = await Promise.all([
+      getRuntime(type, selected.id).catch(() => undefined),
+      getTrailerUrl(type, selected.id).catch(() => undefined),
+      getPosterUrl(selected.posterPath).catch(() => undefined),
+    ]);
+
+    // Firebase rejects undefined values, so missing ones are saved as "".
+    setMovie((current) => ({
+      ...current,
+      title: selected.title,
+      description: selected.overview,
+      genres: selected.genreIds,
+      language: selected.language,
+      year: selected.year ?? "",
+      runtime: runtime ?? "",
+      fullPosterUrl: posterUrl ?? "",
+      trailerUrl: trailerUrl ?? "",
+    }));
+  };
 
   const onGenreSelect = (genres) => {
     setMovie({...movie, genres: genres})
@@ -233,12 +147,6 @@ const EditMovie = (props) => {
     setMovie(initialMovieState);
     setSubmitted(false);
   };
-
-  const getReleaseYear = date => {
-    if(date&&date.includes('-')){
-      return `${date.split('-')[0]}`
-     }
-  }
 
   const updateMovie = () => {
     const data = {

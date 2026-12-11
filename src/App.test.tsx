@@ -19,15 +19,16 @@ vi.mock("./services/MovieService", () => {
 });
 
 // Fake TMDB responses for the Add page.
-async function fakeTmdbFetch(url: string) {
+async function fakeTmdbFetch(input: string | URL) {
+  const url = String(input);
   const body = url.includes("/genre/")
     ? { genres: [{ id: 28, name: "Action" }] }
     : url.includes("/configuration/languages")
       ? [{ iso_639_1: "en", english_name: "English" }]
       : url.includes("/search/movie")
         ? { results: [{ id: 348, title: "Alien", release_date: "1979-05-25" }] }
-        : { images: { base_url: "https://image.tmdb.org/t/p/" } };
-  return { json: async () => body };
+        : { images: { secure_base_url: "https://image.tmdb.org/t/p/" } };
+  return { ok: true, json: async () => body };
 }
 
 afterEach(() => {
@@ -71,6 +72,6 @@ describe("App", () => {
     const search = screen.getByPlaceholderText("Search for a movie");
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: "alien" } });
-    expect(await screen.findByText("Alien(1979)")).toBeInTheDocument();
+    expect(await screen.findByText("Alien (1979)")).toBeInTheDocument();
   });
 });

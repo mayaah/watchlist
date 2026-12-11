@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
-import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
+import { getGenreNames, getLanguageNames } from "../services/tmdb";
 import { useParams } from 'react-router';
 import EditMovie from './EditMovie';
 import whiteBlueEye from '../assets/white-blue-eye.png';
@@ -54,67 +54,17 @@ const Movie = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    getAndSetLanguageMap()
-      .then(getAndSetMovieGenresMap())
-      .then(getAndSetTvGenresMap())
-      .then(MovieDataService.get(params.id).on("value", onDataChange))
+    // Name lookups for the details line; these are cached after the first visit.
+    getLanguageNames().then(setLanguageMap).catch(console.error);
+    getGenreNames(TYPES.MOVIE).then(setMovieGenres).catch(console.error);
+    getGenreNames(TYPES.TV).then(setTvGenres).catch(console.error);
+
+    MovieDataService.get(params.id).on("value", onDataChange);
 
     return () => {
       MovieDataService.get(params.id).off("value", onDataChange);
     };
   }, [params]);
-
-  const getLanguages = () => fetch(`${TMDB_API_BASE}/configuration/languages?api_key=${TMDB_API_KEY}`)
-    .then(res=>res.json());
-
-  const getMovieGenres = () => fetch(`${TMDB_API_BASE}/genre/movie/list?api_key=${TMDB_API_KEY}`)
-    .then(res=>res.json());
-
-  const getTvGenres = () => fetch(`${TMDB_API_BASE}/genre/tv/list?api_key=${TMDB_API_KEY}`)
-    .then(res=>res.json());
-
-  const getAndSetLanguageMap = () => {
-    return new Promise((resolve, reject) => {
-      getLanguages()
-        .then(data => {
-          const returnObj = {}
-          data.map(({ iso_639_1, english_name  }) => (
-            returnObj[iso_639_1] = english_name
-          ))
-          setLanguageMap(returnObj);
-          resolve();
-        })
-        .catch(reject);
-    })
-  };
-
-  const getAndSetMovieGenresMap = () => {
-    return new Promise((resolve, reject) => {
-      getMovieGenres()
-        .then(data => {
-          const returnObj = {}
-          data.genres.map(({ id, name  }) => (
-            returnObj[id] = name
-          ))
-          setMovieGenres(returnObj);
-        })
-        .catch(reject);
-    })
-  };
-
-  const getAndSetTvGenresMap = () => {
-    return new Promise((resolve, reject) => {
-      getTvGenres()
-        .then(data => {
-          const returnObj = {}
-          data.genres.map(({ id, name  }) => (
-            returnObj[id] = name
-          ))
-          setTvGenres(returnObj);
-        })
-        .catch(reject);
-    })
-  };
 
   const updateWatched = () => {
     const timestamp = Date.now()
