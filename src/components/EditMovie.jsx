@@ -13,6 +13,11 @@ const TYPES = {
 
 const baseSearchUrl = `${TMDB_API_BASE}/search/`
 
+// react-select-search loops forever on React 19 ("Maximum update depth
+// exceeded") unless it gets an `options` prop that keeps the same identity
+// between renders. Options are still loaded through getOptions.
+const NO_STATIC_OPTIONS = [];
+
 const EditMovie = (props) => {
   const initialMovieState = {
     key: props.movie ? props.movie.key : "",
@@ -306,7 +311,8 @@ const EditMovie = (props) => {
               TV
             </label>
           </div>
-          <SelectSearch 
+          <SelectSearch
+            options={NO_STATIC_OPTIONS}
             getOptions={getOptions} 
             search={true}
             name="language" 
@@ -350,7 +356,8 @@ const EditMovie = (props) => {
           </div>
           <div className="form-group mb-3">
             <label htmlFor="genres">Genres</label>
-            <SelectSearch 
+            <SelectSearch
+              options={NO_STATIC_OPTIONS}
               value={movie.genres}
               getOptions={getGenreOptions} 
               search={true}
@@ -362,7 +369,8 @@ const EditMovie = (props) => {
           </div>
           <div className="form-group mb-3">
             <label htmlFor="language">Language</label>
-            <SelectSearch 
+            <SelectSearch
+              options={NO_STATIC_OPTIONS}
               value={movie.language}
               getOptions={getLanguageOptions} 
               search={true}

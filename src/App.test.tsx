@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 // Never talk to the real Firebase database from tests: replace the
@@ -18,6 +18,23 @@ vi.mock("./services/MovieService", () => {
   return { default: { getAll: () => ref, get: () => ref } };
 });
 
+// Fake TMDB responses for the Add page.
+async function fakeTmdbFetch(url: string) {
+  const body = url.includes("/genre/")
+    ? { genres: [{ id: 28, name: "Action" }] }
+    : url.includes("/configuration/languages")
+      ? [{ iso_639_1: "en", english_name: "English" }]
+      : url.includes("/search/movie")
+        ? { results: [{ id: 348, title: "Alien", release_date: "1979-05-25" }] }
+        : { images: { base_url: "https://image.tmdb.org/t/p/" } };
+  return { json: async () => body };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
 describe("App", () => {
   it("renders the watchlist with movies and TV sections", () => {
     render(
@@ -31,5 +48,29 @@ describe("App", () => {
     expect(screen.getByText("TV")).toBeInTheDocument();
     expect(screen.getByText("Alien")).toBeInTheDocument();
     expect(screen.getByText("Severance")).toBeInTheDocument();
+  });
+
+  it("renders the Add page and its TMDB search without looping", async () => {
+    // react-select-search can loop forever on React 19 (see EditMovie.jsx);
+    // React reports that as "Maximum update depth exceeded".
+    // Throwing from the error log aborts the loop, so the test fails instead
+    // of hanging the runner.
+    vi.spyOn(console, "error").mockImplementation((message) => {
+      if (String(message).includes("Maximum update depth")) {
+        throw new Error("Render loop: Maximum update depth exceeded");
+      }
+    });
+    vi.stubGlobal("fetch", vi.fn(fakeTmdbFetch));
+
+    render(
+      <MemoryRouter initialEntries={["/add"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const search = screen.getByPlaceholderText("Search for a movie");
+    fireEvent.focus(search);
+    fireEvent.change(search, { target: { value: "alien" } });
+    expect(await screen.findByText("Alien(1979)")).toBeInTheDocument();
   });
 });
