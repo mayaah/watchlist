@@ -1,4 +1,6 @@
 import {Link} from 'react-router-dom';
+import whiteBlueEye from '../assets/white-blue-eye.png';
+import whitePinkEye from '../assets/white-pink-eye.png';
 
 
 const MovieTile = (props) => {
@@ -20,8 +22,8 @@ const MovieTile = (props) => {
                   )}
                 </Link>
                 <div className="watched-icons">
-                  {movie.samHasSeen && <img className="img-fluid" src={require('../assets/white-blue-eye.png')} />}
-                  {movie.mayaHasSeen && <img className="img-fluid" src={require('../assets/white-pink-eye.png')} />}
+                  {movie.samHasSeen && <img className="img-fluid" src={whiteBlueEye} />}
+                  {movie.mayaHasSeen && <img className="img-fluid" src={whitePinkEye} />}
                 </div>
               </div>
             ))}   

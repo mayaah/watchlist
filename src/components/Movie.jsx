@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import MovieDataService from "../services/MovieService";
 import { useParams } from 'react-router-dom';
 import EditMovie from './EditMovie';
+import whiteBlueEye from '../assets/white-blue-eye.png';
+import whitePinkEye from '../assets/white-pink-eye.png';
 
 const Movie = () => {
   const params = useParams();
@@ -178,8 +180,8 @@ const Movie = () => {
               <div className="movie-container">
               <img className="img-fluid mb-4" src={movie.fullPosterUrl}/>
               <div className="watched-icons">
-                {movie.samHasSeen && <img className="img-fluid" src={require('../assets/white-blue-eye.png')} />}
-                {movie.mayaHasSeen && <img className="img-fluid" src={require('../assets/white-pink-eye.png')} />}
+                {movie.samHasSeen && <img className="img-fluid" src={whiteBlueEye} />}
+                {movie.mayaHasSeen && <img className="img-fluid" src={whitePinkEye} />}
               </div>
               <h5 className="mb-4">
                 {movie.title} ({movie.year}) &#x2022; {displayGenres(movie)} &#x2022; {timeConvert(movie.runtime)} &#x2022;  {languageMap[movie.language]}
