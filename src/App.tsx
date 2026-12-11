@@ -1,7 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faList, faPlus, faRandom } from "@fortawesome/free-solid-svg-icons";
 import { Link, Route, Routes, useNavigate } from "react-router";
-import "bootstrap/dist/css/bootstrap.min.css";
 import AddMovie from "./components/AddMovie";
 import Movie from "./components/Movie";
 import MoviesList from "./components/MoviesList";
@@ -21,22 +20,22 @@ function App() {
 
   return (
     <div>
-      <nav className="navbar navbar-expand" aria-label="Main">
-        <ul className="navbar-nav ms-auto me-3">
-          <li className="nav-item">
-            <Link to="/movies" className="nav-link" aria-label="Watchlist">
+      <nav className="flex py-2" aria-label="Main">
+        <ul className="ml-auto mr-4 flex">
+          <li>
+            <Link to="/movies" className="block p-2" aria-label="Watchlist">
               <FontAwesomeIcon icon={faList} size="lg" inverse />
             </Link>
           </li>
-          <li className="nav-item">
-            <Link to="/add" className="nav-link" aria-label="Add a title">
+          <li>
+            <Link to="/add" className="block p-2" aria-label="Add a title">
               <FontAwesomeIcon icon={faPlus} size="lg" inverse />
             </Link>
           </li>
-          <li className="nav-item">
+          <li>
             <button
               type="button"
-              className="nav-link nav-link-button"
+              className="block cursor-pointer p-2"
               onClick={goToRandomMovie}
               aria-label="Random unwatched title"
             >
@@ -46,9 +45,9 @@ function App() {
         </ul>
       </nav>
 
-      <div className="container mt-3">
+      <div className="page-container mt-4">
         <Link to="/movies">
-          <h1 style={{ textAlign: "center" }}>WATCHLIST</h1>
+          <h1 className="text-center">WATCHLIST</h1>
         </Link>
         <Routes>
           <Route path="/" element={<MoviesList />} />

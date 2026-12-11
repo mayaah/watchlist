@@ -7,7 +7,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { getGenres, type TmdbGenre } from "../../services/tmdb";
 import type { MediaType } from "../../types";
-import "./combobox.css";
+import { combobox } from "./comboboxStyles";
 
 interface GenrePickerProps {
   /** Which TMDB genre list to offer (movie and TV genres use different IDs). */
@@ -42,10 +42,10 @@ export default function GenrePicker({ type, value, onChange, id }: GenrePickerPr
 
   return (
     <Combobox multiple immediate value={value} onChange={onChange} onClose={() => setQuery("")}>
-      <div className="combobox">
+      <div className={combobox.root}>
         <ComboboxInput
           id={id}
-          className="combobox-input"
+          className={combobox.input}
           placeholder="Search for genres"
           displayValue={(ids: number[]) => ids.map((genreId) => names[genreId]).filter(Boolean).join(", ")}
           onChange={(event) => setQuery(event.target.value)}
@@ -54,14 +54,14 @@ export default function GenrePicker({ type, value, onChange, id }: GenrePickerPr
           onFocus={(event) => event.target.select()}
           autoComplete="off"
         />
-        <ComboboxOptions className="combobox-options">
+        <ComboboxOptions className={combobox.options}>
           {filtered.map((genre) => (
-            <ComboboxOption key={genre.id} value={genre.id} className="combobox-option">
+            <ComboboxOption key={genre.id} value={genre.id} className={combobox.option}>
               {genre.name}
-              <span className="combobox-option-check" aria-hidden="true">✓</span>
+              <span className={combobox.check} aria-hidden="true">✓</span>
             </ComboboxOption>
           ))}
-          {filtered.length === 0 && <div className="combobox-message">No matching genres</div>}
+          {filtered.length === 0 && <div className={combobox.message}>No matching genres</div>}
         </ComboboxOptions>
       </div>
     </Combobox>

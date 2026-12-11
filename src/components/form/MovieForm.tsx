@@ -5,7 +5,8 @@ import GenrePicker from "./GenrePicker";
 import LanguagePicker from "./LanguagePicker";
 import type { MovieFormValues } from "./movieFormValues";
 import TitleSearch from "./TitleSearch";
-import "../style.css";
+import Input from "../ui/Input";
+import Textarea from "../ui/Textarea";
 
 type TextField = "title" | "year" | "description" | "runtime" | "fullPosterUrl" | "trailerUrl" | "notes";
 
@@ -51,11 +52,11 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
   };
 
   return (
-    <div className="mb-4" style={{ fontSize: "17px", textTransform: "capitalize" }}>
-      <div className="form-group mb-3">
-        <label className="me-3">
+    <div className="mb-6 text-[17px] capitalize">
+      <div className="mb-4">
+        <label className="mr-4">
           <input
-            className="me-2"
+            className="mr-2"
             type="radio"
             name="type"
             value="movie"
@@ -66,7 +67,7 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
         </label>
         <label>
           <input
-            className="me-2"
+            className="mr-2"
             type="radio"
             name="type"
             value="tv"
@@ -77,35 +78,35 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
         </label>
       </div>
       <TitleSearch key={values.type} type={values.type} onSelect={onSearchSelect} />
-      <div className="form-group mt-4 mb-3">
+      <div className="mt-6 mb-4">
         <label htmlFor="title">Title</label>
-        <input type="text" className="form-control" id="title" required value={values.title} onChange={onText("title")} />
+        <Input type="text" id="title" required value={values.title} onChange={onText("title")} />
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="year">Year</label>
-        <input type="text" className="form-control" id="year" value={values.year} onChange={onText("year")} />
+        <Input type="text" id="year" value={values.year} onChange={onText("year")} />
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="description">Description</label>
-        <textarea className="form-control" id="description" value={values.description} onChange={onText("description")} />
+        <Textarea id="description" value={values.description} onChange={onText("description")} />
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="genres">Genres</label>
         {/* Movie and TV genres are different TMDB lists with different IDs. */}
         <GenrePicker id="genres" type={values.type} value={values.genres} onChange={(genres) => set("genres", genres)} />
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="language">Language</label>
         <LanguagePicker id="language" value={values.language || undefined} onChange={(code) => set("language", code)} />
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="runtime">{values.type === "movie" ? "Runtime" : "Average Episode Run Time"}</label>
-        <input type="number" min="0" className="form-control" id="runtime" value={values.runtime} onChange={onText("runtime")} />
+        <Input type="number" min="0" id="runtime" value={values.runtime} onChange={onText("runtime")} />
       </div>
-      <div className="form-group mb-3">
-        <label className="me-3">
+      <div className="mb-4">
+        <label className="mr-4">
           <input
-            className="me-2"
+            className="mr-2"
             type="checkbox"
             checked={values.samHasSeen}
             onChange={(event) => set("samHasSeen", event.target.checked)}
@@ -114,7 +115,7 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
         </label>
         <label>
           <input
-            className="me-2"
+            className="mr-2"
             type="checkbox"
             checked={values.mayaHasSeen}
             onChange={(event) => set("mayaHasSeen", event.target.checked)}
@@ -122,23 +123,23 @@ export default function MovieForm({ initialValues, renderActions }: MovieFormPro
           Maya Has Seen
         </label>
       </div>
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="posterUrl">Poster URL</label>
-        <input type="text" className="form-control" id="posterUrl" value={values.fullPosterUrl} onChange={onText("fullPosterUrl")} />
+        <Input type="text" id="posterUrl" value={values.fullPosterUrl} onChange={onText("fullPosterUrl")} />
       </div>
-      {values.fullPosterUrl && <img className="mb-3" src={values.fullPosterUrl} alt="Poster preview" />}
+      {values.fullPosterUrl && <img className="mb-4 h-auto max-w-full" src={values.fullPosterUrl} alt="Poster preview" />}
 
-      <div className="form-group mb-3">
+      <div className="mb-4">
         <label htmlFor="trailerUrl">Trailer URL</label>
-        <input type="text" className="form-control" id="trailerUrl" value={values.trailerUrl} onChange={onText("trailerUrl")} />
+        <Input type="text" id="trailerUrl" value={values.trailerUrl} onChange={onText("trailerUrl")} />
       </div>
       {values.trailerUrl && (
-        <iframe className="mb-3" width="420" height="315" src={values.trailerUrl} title="Trailer preview" allowFullScreen />
+        <iframe className="mb-4 max-w-full" width="420" height="315" src={values.trailerUrl} title="Trailer preview" allowFullScreen />
       )}
 
-      <div className="form-group">
+      <div>
         <label htmlFor="notes">Notes</label>
-        <textarea className="form-control" id="notes" value={values.notes} onChange={onText("notes")} />
+        <Textarea id="notes" value={values.notes} onChange={onText("notes")} />
       </div>
       {renderActions(values)}
     </div>

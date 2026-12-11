@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createMovie } from "../services/movies";
 import MovieForm from "./form/MovieForm";
+import Button from "./ui/Button";
 import { toFormValues, toMovieInput } from "./form/movieFormValues";
 
 export default function AddMovie() {
@@ -12,29 +13,29 @@ export default function AddMovie() {
 
   if (submitted) {
     return (
-      <div className="submit-form">
+      <div>
         <h4>You submitted successfully!</h4>
-        <button
-          className="badge"
+        <Button
+          className="mx-[5px]"
           onClick={() => {
             setSubmitted(false);
             setFormKey((key) => key + 1);
           }}
         >
           Add
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="submit-form">
+    <div>
       <MovieForm
         key={formKey}
         initialValues={toFormValues()}
         renderActions={(values) => (
           <>
-            <button
+            <Button
               onClick={async () => {
                 setSaving(true);
                 setError(null);
@@ -48,13 +49,13 @@ export default function AddMovie() {
                   setSaving(false);
                 }
               }}
-              className="badge mt-4"
+              className="mx-[5px] mt-6"
               // Don't save blank entries (e.g. Submit pressed before picking a result).
               disabled={saving || !values.title.trim()}
             >
               Submit
-            </button>
-            {error && <div className="mt-3" role="alert">{error}</div>}
+            </Button>
+            {error && <div className="mt-4" role="alert">{error}</div>}
           </>
         )}
       />

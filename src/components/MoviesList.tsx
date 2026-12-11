@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMovies } from "../hooks/useMovies";
 import { groupMovies } from "../utils/groupMovies";
 import MovieTile from "./MovieTile";
+import Toggle from "./ui/Toggle";
 
 export default function MoviesList() {
   const { movies } = useMovies();
@@ -13,19 +14,13 @@ export default function MoviesList() {
   );
 
   return (
-    <div style={{ marginBottom: "75px" }}>
-      <div className="form-check form-switch">
-        <input
-          className="form-check-input"
-          type="checkbox"
-          id="filterLessThanTwoHours"
-          checked={underTwoHours}
-          onChange={(event) => setUnderTwoHours(event.target.checked)}
-        />
-        <label className="form-check-label" htmlFor="filterLessThanTwoHours">
-          Less Than Two Hours
-        </label>
-      </div>
+    <div className="mb-[75px]">
+      <Toggle
+        className="mb-0.5 min-h-6"
+        checked={underTwoHours}
+        onChange={setUnderTwoHours}
+        label="Less Than Two Hours"
+      />
 
       <MovieTile headerTitle="MOVIES" movies={groups.movies} />
       <MovieTile headerTitle="TV" movies={groups.tvShows} />

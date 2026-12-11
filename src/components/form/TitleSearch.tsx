@@ -7,7 +7,7 @@ import {
 import { useEffect, useState } from "react";
 import { searchTitles, type TmdbSearchResult } from "../../services/tmdb";
 import type { MediaType } from "../../types";
-import "./combobox.css";
+import { combobox } from "./comboboxStyles";
 
 const label = (result: TmdbSearchResult | null) =>
   result ? (result.year ? `${result.title} (${result.year})` : result.title) : "";
@@ -70,9 +70,9 @@ export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
       onClose={() => setQuery("")}
       by="id"
     >
-      <div className="combobox">
+      <div className={combobox.root}>
         <ComboboxInput
-          className="combobox-input"
+          className={combobox.input}
           placeholder={type === "movie" ? "Search for a movie" : "Search for a TV show"}
           aria-label={type === "movie" ? "Search TMDB for a movie" : "Search TMDB for a TV show"}
           displayValue={label}
@@ -80,14 +80,14 @@ export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
           autoComplete="off"
         />
         {query.trim() !== "" && (
-          <ComboboxOptions className="combobox-options" static>
+          <ComboboxOptions className={combobox.options} static>
             {results.map((result) => (
-              <ComboboxOption key={result.id} value={result} className="combobox-option">
+              <ComboboxOption key={result.id} value={result} className={combobox.option}>
                 {label(result)}
               </ComboboxOption>
             ))}
             {results.length === 0 && (
-              <div className="combobox-message">
+              <div className={combobox.message}>
                 {status === "error"
                   ? "Search failed. Check your connection and try again."
                   : status === "done"

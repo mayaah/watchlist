@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { removeMovie, updateMovie } from "../services/movies";
 import type { Movie } from "../types";
 import MovieForm from "./form/MovieForm";
+import Button from "./ui/Button";
 import { toFormValues, toMovieWrite } from "./form/movieFormValues";
 
 export default function EditMovie({ movie }: { movie: Movie }) {
@@ -24,14 +25,15 @@ export default function EditMovie({ movie }: { movie: Movie }) {
   };
 
   return (
-    <div className="submit-form">
+    <div>
       <MovieForm
         initialValues={toFormValues(movie)}
         renderActions={(values) => (
           <>
-            <div className="mt-4">
-              <button
-                className="badge badge-danger mr-2"
+            <div className="mt-6">
+              <Button
+                variant="danger"
+                className="mx-[5px]"
                 disabled={saving}
                 onClick={() => {
                   if (window.confirm(`Delete "${movie.title}" from the watchlist?`)) {
@@ -40,17 +42,17 @@ export default function EditMovie({ movie }: { movie: Movie }) {
                 }}
               >
                 Delete
-              </button>
-              <button
-                type="submit"
-                className="badge badge-success"
+              </Button>
+              <Button
+                variant="success"
+                className="mx-[5px]"
                 disabled={saving || !values.title.trim()}
                 onClick={() => run(() => updateMovie(movie.key, toMovieWrite(values)))}
               >
                 Update
-              </button>
+              </Button>
             </div>
-            {error && <div className="mt-3" role="alert">{error}</div>}
+            {error && <div className="mt-4" role="alert">{error}</div>}
           </>
         )}
       />

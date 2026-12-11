@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 export type ButtonVariant = "primary" | "danger" | "success";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded border px-3 py-2 font-display text-[15px] leading-snug text-white " +
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md border p-2.5 text-[15px] font-bold leading-none text-white " +
   "transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white " +
   "disabled:cursor-not-allowed disabled:opacity-40";
 

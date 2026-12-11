@@ -12,21 +12,20 @@ export default function MovieTile({ headerTitle, movies }: MovieTileProps) {
   if (movies.length === 0) return null;
 
   return (
-    <div className="container" style={{ maxWidth: "700px", marginBottom: "40px" }}>
+    <div className="mx-auto mb-10 w-full max-w-[700px] px-3">
       <h4>{headerTitle}</h4>
-      <div className="row g-4">
+      <div className="grid grid-cols-3 gap-6">
         {movies.map((movie) => (
-          <div className="col-sm-4 col-4" key={movie.key}>
+          <div key={movie.key}>
             <Link to={`/movie/${movie.key}`}>
               {movie.fullPosterUrl ? (
                 <img
-                  className="img-fluid"
-                  style={{ display: "block", margin: "0 auto", width: "200px" }}
+                  className="mx-auto block h-auto w-[200px] max-w-full"
                   src={movie.fullPosterUrl}
                   alt={movie.title}
                 />
               ) : (
-                <div className="poster-placeholder">
+                <div className="mx-auto flex aspect-[2/3] w-[200px] max-w-full items-center justify-center border border-white/60 bg-white/[0.08] p-3 text-center font-semibold break-words text-white">
                   <span>{movie.title || "Untitled"}</span>
                 </div>
               )}

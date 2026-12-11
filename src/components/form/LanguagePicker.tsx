@@ -6,7 +6,7 @@ import {
 } from "@headlessui/react";
 import { useEffect, useMemo, useState } from "react";
 import { getLanguages, type TmdbLanguage } from "../../services/tmdb";
-import "./combobox.css";
+import { combobox } from "./comboboxStyles";
 
 interface LanguagePickerProps {
   /** ISO 639-1 code, e.g. "en". */
@@ -48,10 +48,10 @@ export default function LanguagePicker({ value, onChange, id }: LanguagePickerPr
       onChange={(code: string | null) => code && onChange(code)}
       onClose={() => setQuery("")}
     >
-      <div className="combobox">
+      <div className={combobox.root}>
         <ComboboxInput
           id={id}
-          className="combobox-input"
+          className={combobox.input}
           placeholder="Search for languages"
           displayValue={(code: string | null) => (code ? (names[code] ?? code) : "")}
           onChange={(event) => setQuery(event.target.value)}
@@ -60,14 +60,14 @@ export default function LanguagePicker({ value, onChange, id }: LanguagePickerPr
           onFocus={(event) => event.target.select()}
           autoComplete="off"
         />
-        <ComboboxOptions className="combobox-options">
+        <ComboboxOptions className={combobox.options}>
           {filtered.map((language) => (
-            <ComboboxOption key={language.iso_639_1} value={language.iso_639_1} className="combobox-option">
+            <ComboboxOption key={language.iso_639_1} value={language.iso_639_1} className={combobox.option}>
               {language.english_name}
-              <span className="combobox-option-check" aria-hidden="true">✓</span>
+              <span className={combobox.check} aria-hidden="true">✓</span>
             </ComboboxOption>
           ))}
-          {filtered.length === 0 && <div className="combobox-message">No matching languages</div>}
+          {filtered.length === 0 && <div className={combobox.message}>No matching languages</div>}
         </ComboboxOptions>
       </div>
     </Combobox>

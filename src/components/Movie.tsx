@@ -7,6 +7,7 @@ import type { MediaType } from "../types";
 import { formatRuntime, formatWatchedDate } from "../utils/format";
 import EditMovie from "./EditMovie";
 import SeenBadges from "./SeenBadges";
+import Button from "./ui/Button";
 
 export default function Movie() {
   const { id } = useParams<{ id: string }>();
@@ -38,7 +39,7 @@ export default function Movie() {
   }, []);
 
   if (!loading && !movie) {
-    return <div className="mt-4 mb-4">This title isn't on the watchlist (anymore).</div>;
+    return <div className="my-6">This title isn't on the watchlist (anymore).</div>;
   }
   if (!movie) return null; // still loading
 
@@ -61,38 +62,37 @@ export default function Movie() {
   ].filter(Boolean);
 
   return (
-    <div style={{ marginBottom: "75px" }}>
+    <div className="mb-[75px]">
       {isEditing ? (
-        <div className="edit-form">
+        <div>
           <EditMovie movie={movie} />
         </div>
       ) : (
         <>
-          <div className="mb-4 mt-4" style={{ display: "flex", justifyContent: "end" }}>
-            <button className="badge badge-primary mr-2" onClick={() => setEditingKey(movie.key)}>
+          <div className="my-6 flex items-start justify-end">
+            <Button className="mx-[5px]" onClick={() => setEditingKey(movie.key)}>
               Edit
-            </button>
+            </Button>
             {movie.watchedDate === undefined ? (
-              <button className="badge badge-primary mr-2" onClick={markWatched}>
+              <Button className="mx-[5px]" onClick={markWatched}>
                 Mark as Watched
-              </button>
+              </Button>
             ) : (
               <div>Date Watched: {formatWatchedDate(movie.watchedDate)}</div>
             )}
           </div>
-          <div className="movie-container">
+          <div className="text-center">
             {movie.fullPosterUrl && (
-              <img className="img-fluid mb-4" src={movie.fullPosterUrl} alt={`${movie.title} poster`} />
+              <img className="mx-auto mb-6 h-auto max-w-full" src={movie.fullPosterUrl} alt={`${movie.title} poster`} />
             )}
             <SeenBadges movie={movie} />
-            <h5 className="mb-4">{details.join(" • ")}</h5>
-            {movie.description && <div className="mb-4">{movie.description}</div>}
-            {movie.notes && <div className="mb-4">Notes: {movie.notes}</div>}
+            <h5 className="mb-6">{details.join(" • ")}</h5>
+            {movie.description && <div className="mb-6">{movie.description}</div>}
+            {movie.notes && <div className="mb-6">Notes: {movie.notes}</div>}
             {movie.trailerUrl && (
-              <div className="video-wrapper">
+              <div className="relative h-0 pb-[56.25%]">
                 <iframe
-                  width="560"
-                  height="349"
+                  className="absolute inset-0 h-full w-full"
                   src={movie.trailerUrl}
                   title={`${movie.title} trailer`}
                   allowFullScreen
