@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMovie, removeMovie, updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
+import AsMember from "../test/AsMember";
 import AddFilm from "./AddFilm";
 import EditFilm from "./EditFilm";
 
@@ -78,6 +79,7 @@ const open = (url: string, state?: unknown) => {
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: AsMember },
   );
 };
 
@@ -122,6 +124,7 @@ describe("Add", () => {
       fullPosterUrl: "https://image.tmdb.org/t/p/w500/alien.jpg",
       trailerUrl: "https://www.youtube.com/embed/trailer348",
       notes: "Sam suggested it",
+      addedBy: "maya", // who's signed in
     });
     expect(await screen.findByTestId("where")).toHaveTextContent("/movies");
   });

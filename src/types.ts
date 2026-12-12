@@ -34,6 +34,8 @@ export interface Movie {
   fullPosterUrl?: string;
   trailerUrl?: string;
   notes?: string;
+  /** Who added it; missing on titles from before sign-in. */
+  addedBy?: Person;
   samHasSeen?: boolean;
   mayaHasSeen?: boolean;
   /** When it was marked as watched, in milliseconds since the epoch. */

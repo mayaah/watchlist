@@ -22,6 +22,7 @@
   --color-maya-line: #f7c6a3;
   --color-done-bg: #e3f1e6;
   --color-done-fg: #1f5a2e;
+  --color-done-pressed: #c9e6d0;
   --color-play: #c2301f;
   --color-warn-bg: #fff1cc;
   --color-warn-fg: #6b4a00;
@@ -63,6 +64,7 @@
       --color-maya-line: #6e4128;
       --color-done-bg: #173021;
       --color-done-fg: #93dba8;
+      --color-done-pressed: #24432f;
       --color-play: #e0533f;
       --color-warn-bg: #3a2e0e;
       --color-warn-fg: #f5d27a;

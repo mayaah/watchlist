@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,13 @@ const cuckoo: Movie = {
 };
 const watched: Movie = { key: "kane", type: "movie", title: "Citizen Kane", watchedDate: new Date(2026, 11, 11, 20).getTime() };
 const bare: Movie = { key: "bare", type: "movie", title: "Bare" };
-const byKey: Record<string, Movie> = { cuckoo, kane: watched, bare };
+const ALIEN = "-NZHaKM2QOSqJ5-sweG9"; // a real push key: added 1 Jul 2023
+const byKey: Record<string, Movie> = {
+  cuckoo,
+  kane: watched,
+  bare,
+  [ALIEN]: { key: ALIEN, type: "movie", title: "Alien", addedBy: "sam" },
+};
 
 vi.mock("../services/movies", () => ({
   subscribeOne: (key: string, onChange: (movie: Movie | null) => void) => {
@@ -107,10 +113,30 @@ describe("Film page", () => {
   it("shows when it was watched; Undo removes the date", async () => {
     const user = userEvent.setup();
     open("/movie/kane");
-    expect(screen.getByText(/Watched · Fri 11 Dec$/)).toBeInTheDocument();
+    expect(screen.getByText("Fri 11 Dec")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mark as watched" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(updateMovie).toHaveBeenCalledWith("kane", { watchedDate: null });
+  });
+
+  it("changes the watched date, but not to a future one", () => {
+    open("/movie/kane");
+    const input = screen.getByLabelText("Change watched date");
+    expect(input).toHaveValue("2026-12-11");
+    expect(input).toHaveAttribute("max", "2026-12-12"); // today
+
+    fireEvent.change(input, { target: { value: "2026-12-13" } });
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.change(input, { target: { value: "2026-12-11" } }); // the same day
+    expect(updateMovie).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "2026-12-09" } });
+    expect(updateMovie).toHaveBeenCalledWith("kane", { watchedDate: new Date(2026, 11, 9, 12).getTime() });
+  });
+
+  it("shows when a title was added, and by whom", () => {
+    open(`/movie/${ALIEN}`);
+    expect(screen.getByText("1 Jul 2023 · Sam")).toBeInTheDocument();
   });
 
   it("toggles who has seen it", async () => {
@@ -160,6 +186,7 @@ describe("Film page", () => {
     open("/movie/kane", undefined, { visitor: true });
     expect(screen.getByText(/Watched · Fri 11 Dec$/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Change watched date")).not.toBeInTheDocument();
     expect(screen.queryByText("SEEN BEFORE")).not.toBeInTheDocument();
     expect(screen.getByText("No notes.")).toBeInTheDocument();
   });

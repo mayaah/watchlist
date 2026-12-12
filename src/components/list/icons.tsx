@@ -66,6 +66,13 @@ export const CheckIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
+export const CalendarIcon = () => (
+  <svg {...svg(15, 2)}>
+    <rect x="3.5" y="5" width="17" height="15" rx="2" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </svg>
+);
+
 export const LockIcon = () => (
   <svg {...svg(16, 2)}>
     <rect x="5" y="11" width="14" height="9" rx="2" />

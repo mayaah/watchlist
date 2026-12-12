@@ -5,11 +5,13 @@ import { useLanguageNames } from "../hooks/useLanguageNames";
 import { useMember } from "../hooks/useMember";
 import { useMovie } from "../hooks/useMovie";
 import { type MovieUpdate, updateMovie } from "../services/movies";
-import type { Movie } from "../types";
+import { type Movie, PERSON_NAMES } from "../types";
+import { addedAt, addedDay } from "../utils/addedDate";
 import { formatRuntime, formatWatchedDay } from "../utils/format";
 import SeenPill from "./film/SeenPill";
 import SeenTag from "./film/SeenTag";
 import TrailerPlayer from "./film/TrailerPlayer";
+import WatchedDate from "./film/WatchedDate";
 import { CheckIcon, ChevronLeftIcon, LockIcon } from "./list/icons";
 import SignInButton from "./member/SignInButton";
 import Poster from "./Poster";
@@ -64,6 +66,14 @@ function TopBar({ editTo }: { editTo?: string }) {
   );
 }
 
+/** "12 Dec 2026 · Maya", or only the date for titles from before sign-in. */
+function addedFact({ key, addedBy }: Movie): string | undefined {
+  const time = addedAt(key);
+  if (time === undefined) return undefined;
+  const { day, year } = addedDay(time);
+  return [`${day} ${year}`, addedBy && PERSON_NAMES[addedBy]].filter(Boolean).join(" · ");
+}
+
 /** `canEdit` is false for visitors: they see everything, without any controls. */
 function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
   const genreNames = useGenreNames(movie.type);
@@ -91,6 +101,7 @@ function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
     ["TIME", formatRuntime(movie.runtime)],
     ["GENRE", genres],
     ["LANG", movie.language && languageNames[movie.language]],
+    ["ADDED", addedFact(movie)],
   ];
 
   return (
@@ -136,10 +147,11 @@ function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
           Mark as watched
         </button>
       ) : (
-        <div className="flex h-[54px] items-center justify-between rounded-[14px] bg-done-bg pr-2 pl-4 text-done-fg">
+        <div className="flex h-[54px] items-center justify-between rounded-[14px] bg-done-bg pr-1 pl-4 text-done-fg">
           <span className="flex items-center gap-2 text-[15px] font-bold">
             <CheckIcon size={18} />
-            Watched · {formatWatchedDay(movie.watchedDate)}
+            Watched ·
+            <WatchedDate value={movie.watchedDate} onChange={(watchedDate) => save({ watchedDate })} />
           </span>
           <button
             type="button"

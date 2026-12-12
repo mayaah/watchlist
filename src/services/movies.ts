@@ -9,7 +9,7 @@ import {
   update as updateRef,
 } from "firebase/database";
 import { database } from "../firebase";
-import { MEDIA_TYPES, type MediaType, type Movie, type MovieInput } from "../types";
+import { isPerson, MEDIA_TYPES, type MediaType, type Movie, type MovieInput } from "../types";
 
 const moviesRef = ref(database, "movies");
 
@@ -51,6 +51,7 @@ export function toMovie(snapshot: DataSnapshot): Movie {
     fullPosterUrl: toText(data.fullPosterUrl),
     trailerUrl: toText(data.trailerUrl),
     notes: toText(data.notes),
+    addedBy: isPerson(data.addedBy) ? data.addedBy : undefined,
     samHasSeen: data.samHasSeen === true,
     mayaHasSeen: data.mayaHasSeen === true,
     watchedDate: toNumber(data.watchedDate),
