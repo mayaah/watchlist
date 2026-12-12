@@ -8,6 +8,7 @@ import { useMoves } from "../hooks/useMoves";
 import { useMovies } from "../hooks/useMovies";
 import { useOnOurServices } from "../hooks/useOnOurServices";
 import { useOurServices } from "../hooks/useOurServices";
+import type { Movie } from "../types";
 import {
   genreIdsIn,
   isWatching,
@@ -22,8 +23,9 @@ import {
 import { isByDateAdded, sortMovies } from "../utils/listSort";
 import FilmRow from "./list/FilmRow";
 import FilterChips from "./list/FilterChips";
-import { ShuffleIcon, WatchingIcon } from "./list/icons";
+import { CheckIcon, ShuffleIcon, StopIcon, WatchingIcon } from "./list/icons";
 import ListLayout from "./list/ListLayout";
+import RowActions, { type RowAction } from "./list/RowActions";
 import OurServicesChip from "./list/OurServicesChip";
 import SearchField from "./list/SearchField";
 import SortControl from "./list/SortControl";
@@ -34,7 +36,7 @@ import Toast from "./ui/Toast";
 export default function ToWatch() {
   const { movies, loading } = useMovies();
   const { person } = useMember();
-  const { toast, closeToast, markWatched } = useMoves();
+  const { toast, closeToast, startWatching, stopWatching, markWatched } = useMoves();
   const [type, setType] = useMediaType();
   const genreNames = useGenreNames(type);
   const navigate = useNavigate();
@@ -74,6 +76,21 @@ export default function ToWatch() {
     setType(next);
     setFilter(null); // genre IDs differ between films and TV
   };
+
+  const watchedAction = (movie: Movie): RowAction => ({
+    label: "Watched",
+    icon: <CheckIcon />,
+    className: "bg-done-bg text-done-fg",
+    onSelect: () => markWatched(movie),
+  });
+  const upNextActions = (movie: Movie): RowAction[] => [
+    { label: "Watching", icon: <WatchingIcon size={18} />, className: "bg-watching-bg text-watching-fg", onSelect: () => startWatching(movie) },
+    watchedAction(movie),
+  ];
+  const watchingActions = (movie: Movie): RowAction[] => [
+    { label: "Stop", icon: <StopIcon />, className: "bg-track text-ink", onSelect: () => stopWatching(movie) },
+    watchedAction(movie),
+  ];
 
   // Random pick from what's on screen under Up next, so it respects search and filters.
   const shuffle = () => {
@@ -121,7 +138,12 @@ export default function ToWatch() {
           </h2>
           <ul className="flex flex-col gap-2">
             {watching.map((movie) => (
-              <WatchingCard key={movie.key} movie={movie} onDone={person ? () => markWatched(movie) : undefined} />
+              <WatchingCard
+                key={movie.key}
+                movie={movie}
+                onDone={person ? () => markWatched(movie) : undefined}
+                actions={person ? watchingActions(movie) : undefined}
+              />
             ))}
           </ul>
         </section>
@@ -133,7 +155,16 @@ export default function ToWatch() {
         </div>
       )}
       {shown.map((movie) => (
-        <FilmRow key={movie.key} movie={movie} genreNames={genreNames} showAdded={isByDateAdded(sort)} />
+        // Full width, so a swiped row slides off the edge of the screen.
+        <RowActions
+          key={movie.key}
+          title={movie.title}
+          actions={person ? upNextActions(movie) : undefined}
+          className="-mx-5"
+          rowClassName="bg-paper px-5"
+        >
+          <FilmRow movie={movie} genreNames={genreNames} showAdded={isByDateAdded(sort)} />
+        </RowActions>
       ))}
       {!loading && shown.length === 0 && !(query && watching.length > 0) && (
         <p className="my-12 text-center text-[15px] text-muted">

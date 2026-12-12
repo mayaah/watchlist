@@ -40,6 +40,8 @@ export function useMoves() {
   return {
     toast,
     closeToast: () => setToast(null),
+    startWatching: (movie: Movie) => move(movie, { watchingSince: Date.now() }, "Moved to Watching"),
+    stopWatching: (movie: Movie) => move(movie, { watchingSince: null }, "Moved back to To watch"),
     /** Keeps the start date, so undoing puts it back under Watching. */
     markWatched: (movie: Movie) => move(movie, { watchedDate: Date.now() }, `${movie.title} marked as watched`),
   };

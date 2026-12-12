@@ -320,6 +320,35 @@ describe("To watch", () => {
       expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
     });
 
+    it("moves titles from the long-press menu, with Undo", async () => {
+      const user = userEvent.setup();
+      movies = [...initial, heat];
+      renderAt();
+      const choose = async (title: string, action: string) => {
+        fireEvent.contextMenu(screen.getByRole("link", { name: new RegExp(title) }));
+        await user.click(within(await screen.findByRole("dialog", { name: title })).getByRole("button", { name: action }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      };
+
+      await choose("Citizen Kane", "Watching");
+      expect(updateMovie).toHaveBeenLastCalledWith(KANE, { watchingSince: expect.any(Number) });
+      expect(screen.getByRole("status")).toHaveTextContent("Moved to Watching");
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(updateMovie).toHaveBeenLastCalledWith(KANE, { watchingSince: null, watchedDate: null });
+
+      await choose("Heat", "Stop");
+      expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: null });
+      expect(screen.getByRole("status")).toHaveTextContent("Moved back to To watch");
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: heat.watchingSince, watchedDate: null });
+    });
+
+    it("has no shortcuts for visitors", () => {
+      renderAt("/movies", ({ children }) => <>{children}</>);
+      expect(fireEvent.contextMenu(screen.getByRole("link", { name: /Citizen Kane/ }))).toBe(true); // the browser's own menu
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
     it("has no Done button for visitors", () => {
       movies = [...initial, heat, horses];
       renderAt("/movies", ({ children }) => <>{children}</>);

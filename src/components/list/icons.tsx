@@ -72,6 +72,14 @@ export const WatchingIcon = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 
+/** Back to To watch. */
+export const StopIcon = () => (
+  <svg {...svg(18, 2.2)}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+  </svg>
+);
+
 export const CalendarIcon = () => (
   <svg {...svg(15, 2)}>
     <rect x="3.5" y="5" width="17" height="15" rx="2" />

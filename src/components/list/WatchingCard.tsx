@@ -4,20 +4,23 @@ import { formatWatchedDay } from "../../utils/format";
 import Poster from "../Poster";
 import { CheckIcon } from "./icons";
 import { metaLine } from "./metaLine";
+import RowActions, { type RowAction } from "./RowActions";
 
 interface WatchingCardProps {
   movie: Movie;
   /** Left out for visitors, who don't get the Done button. */
   onDone?: () => void;
+  /** Swipe and long-press shortcuts; also members only. */
+  actions?: RowAction[];
 }
 
 /** A title under Watching now, at the top of To watch. */
-export default function WatchingCard({ movie, onDone }: WatchingCardProps) {
+export default function WatchingCard({ movie, onDone, actions }: WatchingCardProps) {
   const { pathname, search } = useLocation();
   const meta = metaLine(movie, {}, false);
 
-  return (
-    <li className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-3">
+  const content = (
+    <div className="flex items-center gap-3 p-3">
       <Link
         to={`/movie/${movie.key}`}
         state={{ from: pathname + search }}
@@ -48,6 +51,15 @@ export default function WatchingCard({ movie, onDone }: WatchingCardProps) {
           Done
         </button>
       )}
+    </div>
+  );
+
+  return (
+    // Clipped to the rounded corners while swiping.
+    <li className="rounded-[14px] border border-line bg-surface">
+      <RowActions title={movie.title} actions={actions} className="rounded-[13px]" rowClassName="rounded-[13px] bg-surface">
+        {content}
+      </RowActions>
     </li>
   );
 }
