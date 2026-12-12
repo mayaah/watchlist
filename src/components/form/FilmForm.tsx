@@ -2,12 +2,14 @@ import { type ReactNode, useRef, useState } from "react";
 import { Link, type LinkProps } from "react-router";
 import { useGenreNames } from "../../hooks/useGenreNames";
 import { getPosterUrl, getRuntime, getTrailerUrl, type TmdbSearchResult } from "../../services/tmdb";
-import type { MediaType } from "../../types";
+import type { MediaType, Movie } from "../../types";
+import { findDuplicate } from "../../utils/duplicates";
 import SeenPill from "../film/SeenPill";
 import { metaLine } from "../list/metaLine";
 import Poster from "../Poster";
 import Input from "../ui/Input";
 import Textarea from "../ui/Textarea";
+import DuplicateNotice from "./DuplicateNotice";
 import GenreChips from "./GenreChips";
 import LanguagePicker from "./LanguagePicker";
 import type { MovieFormValues } from "./movieFormValues";
@@ -19,6 +21,8 @@ interface FilmFormProps {
   initialValues: MovieFormValues;
   cancelTo: Pick<LinkProps, "to" | "state" | "replace">;
   submitLabel: string;
+  /** Titles to warn about when the form is about to repeat one (when adding). */
+  warnAbout?: Movie[];
   /** Save and navigate away; a rejection shows an error and keeps the form. */
   onSubmit: (values: MovieFormValues) => Promise<void>;
   /** Extra content at the end of the form (Delete, when editing). */
@@ -29,7 +33,7 @@ const NOTES_HINT = "Who recommended it, where it's streaming…";
 const digits = (text: string) => text.replace(/\D/g, "");
 
 /** The Add/Edit screen: TMDB search, every field of a title, and a sticky save button. */
-export default function FilmForm({ heading, initialValues, cancelTo, submitLabel, onSubmit, children }: FilmFormProps) {
+export default function FilmForm({ heading, initialValues, cancelTo, submitLabel, warnAbout, onSubmit, children }: FilmFormProps) {
   const [values, setValues] = useState(initialValues);
   // The search result the form was filled from, and whether its details have arrived.
   const [picked, setPicked] = useState<{ result: TmdbSearchResult; ready: boolean } | null>(null);
@@ -43,13 +47,17 @@ export default function FilmForm({ heading, initialValues, cancelTo, submitLabel
   const set = <K extends keyof MovieFormValues>(field: K, value: MovieFormValues[K]) =>
     setValues((current) => ({ ...current, [field]: value }));
 
+  // Renamed by hand, it may be another title, so it's no longer tied to the search result.
+  const setIdentity = (field: "title" | "year", value: string) =>
+    setValues((current) => ({ ...current, [field]: value, tmdbId: null }));
+
   const changeType = (type: MediaType) => {
     if (type === values.type) return;
     const genres = otherGenres.current;
     otherGenres.current = values.genres;
     latestPick.current++; // ignore details still loading for the other type
     setPicked(null);
-    setValues((current) => ({ ...current, type, genres }));
+    setValues((current) => ({ ...current, type, genres, tmdbId: null }));
   };
 
   const fillFrom = async (result: TmdbSearchResult) => {
@@ -67,6 +75,7 @@ export default function FilmForm({ heading, initialValues, cancelTo, submitLabel
     setValues((current) => ({
       ...current,
       title: result.title,
+      tmdbId: result.id,
       description: result.overview,
       genres: result.genreIds,
       language: result.language,
@@ -90,6 +99,8 @@ export default function FilmForm({ heading, initialValues, cancelTo, submitLabel
     }
   };
 
+  // Not while saving: the new title itself shows up on the list then.
+  const duplicate = warnAbout && !saving ? findDuplicate(warnAbout, values) : undefined;
   const meta = metaLine(
     { key: "", type: values.type, title: values.title, year: values.year, runtime: Number(values.runtime) || undefined, genres: values.genres },
     genreNames,
@@ -122,6 +133,7 @@ export default function FilmForm({ heading, initialValues, cancelTo, submitLabel
                   Filled in
                 </span>
               </div>
+              {duplicate && <DuplicateNotice movie={duplicate} />}
               <p className="text-[13px] text-muted">Details below came from search. Check them, then save.</p>
             </>
           )}
@@ -136,16 +148,18 @@ export default function FilmForm({ heading, initialValues, cancelTo, submitLabel
 
         <Section title="Details">
           <Field label="TITLE" htmlFor="title">
-            <Input id="title" required value={values.title} onChange={(e) => set("title", e.target.value)} />
+            <Input id="title" required value={values.title} onChange={(e) => setIdentity("title", e.target.value)} />
           </Field>
           <div className="grid grid-cols-2 gap-2.5">
             <Field label="YEAR" htmlFor="year">
-              <Input id="year" inputMode="numeric" maxLength={4} value={values.year} onChange={(e) => set("year", digits(e.target.value))} />
+              <Input id="year" inputMode="numeric" maxLength={4} value={values.year} onChange={(e) => setIdentity("year", digits(e.target.value))} />
             </Field>
             <Field label={values.type === "tv" ? "EPISODE (MINS)" : "RUNTIME (MINS)"} htmlFor="runtime">
               <Input id="runtime" inputMode="numeric" value={values.runtime} onChange={(e) => set("runtime", digits(e.target.value))} />
             </Field>
           </div>
+          {/* Typed in by hand, there is no search result to show it under. */}
+          {duplicate && !picked && <DuplicateNotice movie={duplicate} />}
           <div role="group" aria-labelledby="genres-label" className="flex flex-col gap-1.5">
             <span id="genres-label" className="font-mono text-xs text-muted">GENRES</span>
             <GenreChips type={values.type} value={values.genres} onChange={(genres) => set("genres", genres)} />

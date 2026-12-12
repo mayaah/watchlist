@@ -53,6 +53,7 @@ export function toMovie(snapshot: DataSnapshot): Movie {
     key: snapshot.key ?? "",
     type,
     title: toText(data.title) ?? "",
+    tmdbId: toNumber(data.tmdbId),
     description: toText(data.description),
     genres,
     language: toText(data.language),

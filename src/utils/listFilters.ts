@@ -19,7 +19,7 @@ export const watchedOf = (movies: Movie[], type: MediaType) =>
   movies.filter((movie) => movie.type === type && isWatched(movie));
 
 /** Lowercase without accents, so "amelie" finds "Amélie". */
-const fold = (text: string) =>
+export const fold = (text: string) =>
   text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
 export function matchesSearch(movie: Movie, query: string): boolean {

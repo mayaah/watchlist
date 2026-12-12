@@ -6,6 +6,8 @@ import { toEmbedUrl } from "../../utils/youtube";
 export interface MovieFormValues {
   type: MediaType;
   title: string;
+  /** The search result it was filled in from, if any. */
+  tmdbId: number | null;
   year: string;
   description: string;
   genres: number[];
@@ -23,6 +25,7 @@ export function toFormValues(movie?: Movie, type: MediaType = "movie"): MovieFor
   return {
     type: movie?.type ?? type,
     title: movie?.title ?? "",
+    tmdbId: movie?.tmdbId ?? null,
     year: movie?.year ?? "",
     description: movie?.description ?? "",
     genres: movie?.genres ?? [],
@@ -48,6 +51,7 @@ export function toMovieWrite(values: MovieFormValues): MovieUpdate & Pick<MovieI
   return {
     type: values.type,
     title: values.title.trim(),
+    tmdbId: values.tmdbId,
     year: textOrNull(values.year),
     description: textOrNull(values.description),
     genres: values.genres.length > 0 ? values.genres : null,

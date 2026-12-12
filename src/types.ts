@@ -29,6 +29,8 @@ export interface Movie {
   key: string;
   type: MediaType;
   title: string;
+  /** Set when it was filled in from search; missing on older titles. */
+  tmdbId?: number;
   description?: string;
   /** TMDB genre IDs (the movie and TV genre lists use different IDs). */
   genres?: number[];
