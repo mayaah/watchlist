@@ -1,0 +1,35 @@
+// The live database rules. Changing this file doesn't change them: paste it
+// into Firebase console > Realtime Database > Rules, and press Publish.
+//
+// Anyone can read the list. Only members can change it: people whose Google
+// account ID is listed in /members, which is edited in the console only.
+{
+  "rules": {
+    "movies": {
+      ".read": true,
+      "$key": {
+        // Members can add, change and delete titles, one at a time (nobody can
+        // wipe the whole list at once), but not the other person's rating.
+        ".write": "auth != null && root.child('members/' + auth.uid).exists() && (!newData.exists() || ((root.child('members/' + auth.uid).val() === 'sam' || newData.child('ratings/sam').val() === data.child('ratings/sam').val()) && (root.child('members/' + auth.uid).val() === 'maya' || newData.child('ratings/maya').val() === data.child('ratings/maya').val())))",
+        ".validate": "newData.child('title').isString() && newData.child('title').val().length > 0 && (newData.child('type').val() === 'movie' || newData.child('type').val() === 'tv')",
+        "ratings": {
+          "$person": {
+            ".validate": "($person === 'sam' || $person === 'maya') && newData.isNumber() && newData.val() >= 0.5 && newData.val() <= 5 && newData.val() % 0.5 === 0"
+          }
+        }
+      }
+    },
+    "settings": {
+      ".read": true,
+      "services": {
+        ".write": "auth != null && root.child('members/' + auth.uid).exists()"
+      }
+    },
+    "members": {
+      "$uid": {
+        // The app looks up who you are; nobody can see or change the others.
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
