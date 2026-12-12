@@ -7,7 +7,8 @@ import {
 import { useEffect, useState } from "react";
 import { searchTitles, type TmdbSearchResult } from "../../services/tmdb";
 import type { MediaType } from "../../types";
-import { combobox } from "./comboboxStyles";
+import { SearchIcon } from "../list/icons";
+import { popup, popupItem, popupMessage } from "../ui/popupStyles";
 
 const label = (result: TmdbSearchResult | null) =>
   result ? (result.year ? `${result.title} (${result.year})` : result.title) : "";
@@ -18,8 +19,8 @@ interface TitleSearchProps {
 }
 
 /**
- * Search TMDB as you type and pick a movie or TV show.
- * Give it `key={type}` so switching Movie/TV starts a fresh search.
+ * Search TMDB as you type and pick a film or TV show.
+ * Give it `key={type}` so switching Film/TV starts a fresh search.
  */
 export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
   const [query, setQuery] = useState("");
@@ -60,6 +61,8 @@ export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
     }
   };
 
+  const hint = type === "movie" ? "Search for a film" : "Search for a TV show";
+
   return (
     <Combobox
       value={selected}
@@ -70,24 +73,28 @@ export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
       onClose={() => setQuery("")}
       by="id"
     >
-      <div className={combobox.root}>
-        <ComboboxInput
-          className={combobox.input}
-          placeholder={type === "movie" ? "Search for a movie" : "Search for a TV show"}
-          aria-label={type === "movie" ? "Search TMDB for a movie" : "Search TMDB for a TV show"}
-          displayValue={label}
-          onChange={(event) => onQueryChange(event.target.value)}
-          autoComplete="off"
-        />
+      <div className="relative">
+        <label className="flex h-[50px] items-center gap-2.5 rounded-xl border-2 border-ink bg-surface px-3.5 text-muted">
+          <SearchIcon />
+          <ComboboxInput
+            className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted dark:placeholder:text-placeholder"
+            placeholder={hint}
+            aria-label={hint}
+            displayValue={label}
+            onChange={(event) => onQueryChange(event.target.value)}
+            onFocus={(event) => event.target.select()}
+            autoComplete="off"
+          />
+        </label>
         {query.trim() !== "" && (
-          <ComboboxOptions className={combobox.options} static>
+          <ComboboxOptions className={`absolute inset-x-0 top-full z-20 mt-1.5 ${popup}`} static>
             {results.map((result) => (
-              <ComboboxOption key={result.id} value={result} className={combobox.option}>
+              <ComboboxOption key={result.id} value={result} className={popupItem}>
                 {label(result)}
               </ComboboxOption>
             ))}
             {results.length === 0 && (
-              <div className={combobox.message}>
+              <div className={popupMessage}>
                 {status === "error"
                   ? "Search failed. Check your connection and try again."
                   : status === "done"

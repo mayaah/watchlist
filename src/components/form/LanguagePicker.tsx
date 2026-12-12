@@ -6,7 +6,8 @@ import {
 } from "@headlessui/react";
 import { useEffect, useMemo, useState } from "react";
 import { getLanguages, type TmdbLanguage } from "../../services/tmdb";
-import { combobox } from "./comboboxStyles";
+import { fieldClass } from "../ui/fieldStyles";
+import { popup, popupItem, popupMessage } from "../ui/popupStyles";
 
 interface LanguagePickerProps {
   /** ISO 639-1 code, e.g. "en". */
@@ -48,11 +49,11 @@ export default function LanguagePicker({ value, onChange, id }: LanguagePickerPr
       onChange={(code: string | null) => code && onChange(code)}
       onClose={() => setQuery("")}
     >
-      <div className={combobox.root}>
+      <div className="relative">
         <ComboboxInput
           id={id}
-          className={combobox.input}
-          placeholder="Search for languages"
+          className={`${fieldClass} h-[46px]`}
+          placeholder="Search languages"
           displayValue={(code: string | null) => (code ? (names[code] ?? code) : "")}
           onChange={(event) => setQuery(event.target.value)}
           // Select the shown value on focus, so typing starts a new search
@@ -60,14 +61,14 @@ export default function LanguagePicker({ value, onChange, id }: LanguagePickerPr
           onFocus={(event) => event.target.select()}
           autoComplete="off"
         />
-        <ComboboxOptions className={combobox.options}>
+        <ComboboxOptions className={`absolute inset-x-0 top-full z-20 mt-1.5 ${popup}`}>
           {filtered.map((language) => (
-            <ComboboxOption key={language.iso_639_1} value={language.iso_639_1} className={combobox.option}>
+            <ComboboxOption key={language.iso_639_1} value={language.iso_639_1} className={popupItem}>
               {language.english_name}
-              <span className={combobox.check} aria-hidden="true">✓</span>
+              <span className="invisible group-data-selected:visible" aria-hidden="true">✓</span>
             </ComboboxOption>
           ))}
-          {filtered.length === 0 && <div className={combobox.message}>No matching languages</div>}
+          {filtered.length === 0 && <div className={popupMessage}>No matching languages</div>}
         </ComboboxOptions>
       </div>
     </Combobox>

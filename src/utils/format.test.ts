@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRuntime, formatWatchedDate } from "./format";
+import { formatRuntime, formatWatchedDay } from "./format";
 
 describe("formatRuntime", () => {
   it("formats hours and minutes", () => {
@@ -16,9 +16,15 @@ describe("formatRuntime", () => {
   });
 });
 
-describe("formatWatchedDate", () => {
+describe("formatWatchedDay", () => {
+  const now = new Date(2026, 11, 12).getTime();
+
   it("shows the stored date, not today's (B2)", () => {
-    // 2023-04-15 midday UTC, so the date is the same in every time zone
-    expect(formatWatchedDate(Date.UTC(2023, 3, 15, 12), "en-US")).toBe("April 15, 2023");
+    expect(formatWatchedDay(new Date(2026, 11, 11, 20).getTime(), now)).toBe("Fri 11 Dec");
+  });
+
+  it("adds the year when it isn't this year, with three-letter months", () => {
+    expect(formatWatchedDay(new Date(2023, 3, 15, 20).getTime(), now)).toBe("Sat 15 Apr 2023");
+    expect(formatWatchedDay(new Date(2026, 8, 28, 20).getTime(), now)).toBe("Mon 28 Sep");
   });
 });

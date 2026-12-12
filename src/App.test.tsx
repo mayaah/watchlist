@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { clearTmdbCache } from "./services/tmdb";
 
 // Never talk to the real Firebase database from tests: replace the movies
 // service with one that immediately reports two titles.
@@ -39,23 +40,24 @@ async function fakeTmdbFetch(input: string | URL) {
 }
 
 afterEach(() => {
+  clearTmdbCache();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe("App", () => {
-  it("renders the watchlist with movies and TV sections", () => {
+  it("opens on the To watch list", async () => {
+    vi.stubGlobal("fetch", vi.fn(fakeTmdbFetch));
     render(
       <MemoryRouter initialEntries={["/"]}>
         <App />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "WATCHLIST" })).toBeInTheDocument();
-    expect(screen.getByText("MOVIES")).toBeInTheDocument();
-    expect(screen.getByText("TV")).toBeInTheDocument();
-    expect(screen.getByText("Alien")).toBeInTheDocument();
-    expect(screen.getByText("Severance")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Watchlist" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /To watch/ })).toHaveAttribute("aria-current", "page");
+    expect(await screen.findByRole("link", { name: /Alien/ })).toBeInTheDocument();
+    expect(screen.queryByText("Severance")).not.toBeInTheDocument(); // TV is behind the Films/TV switch
   });
 
   it("renders the Add page and its TMDB search without looping", async () => {
@@ -76,7 +78,7 @@ describe("App", () => {
       </MemoryRouter>,
     );
 
-    const search = screen.getByPlaceholderText("Search for a movie");
+    const search = screen.getByPlaceholderText("Search for a film");
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: "alien" } });
     expect(await screen.findByText("Alien (1979)")).toBeInTheDocument();

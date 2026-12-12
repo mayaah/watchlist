@@ -1,78 +1,81 @@
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;400;500;600;700&display=swap");
-@import url("https://rsms.me/inter/inter.css");
 @import "tailwindcss";
 
+/* Fonts (DM Sans, DM Mono) are loaded in index.html. */
 @theme {
-  --default-font-family: "Oswald", sans-serif;
-  --font-display: "Oswald", sans-serif;
-  --font-inter: "Inter", sans-serif;
-  --color-brand-blue: rgb(51 101 203);
-  --color-brand-purple: rgb(99 51 155);
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+
+  --color-paper: #f5f5f2;
+  --color-surface: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #5e5e58;
+  --color-subtle: #8a8a84;
+  --color-line: #deded8;
+  --color-divider: #e6e6e0;
+  --color-track: #e7e7e1;
+  --color-outline: #cfcfc8;
+  --color-sam-bg: #ddebff;
+  --color-sam-fg: #1d4e9e;
+  --color-sam-line: #b9d3fa;
+  --color-maya-bg: #ffe4d1;
+  --color-maya-fg: #8a3b0b;
+  --color-maya-line: #f7c6a3;
+  --color-done-bg: #e3f1e6;
+  --color-done-fg: #1f5a2e;
+  --color-play: #c2301f;
+  --color-prose: #2a2a27;
+  --color-placeholder: #6e6e68;
+  --color-dash: #a8a8a0;
+  --color-trailer: #1e1e1c;
+  --color-shade: rgb(20 20 20 / 0.12); /* shadows */
+  --color-backdrop: rgb(10 10 10 / 0.45);
 }
 
 @layer base {
+  /* Dark mode follows the device setting: same tokens, other values. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+
+      --color-paper: #141414;
+      --color-surface: #21211f;
+      --color-ink: #f2f2ee;
+      --color-muted: #a3a39b;
+      --color-subtle: #7e7e77;
+      --color-line: #34342f;
+      --color-divider: #2a2a27;
+      --color-track: #0a0a09;
+      --color-outline: #4a4a44;
+      --color-sam-bg: #1b2e4a;
+      --color-sam-fg: #a9cbff;
+      --color-sam-line: #34557f;
+      --color-maya-bg: #40261a;
+      --color-maya-fg: #ffbe94;
+      --color-maya-line: #6e4128;
+      --color-done-bg: #173021;
+      --color-done-fg: #93dba8;
+      --color-play: #e0533f;
+      --color-prose: #d6d6cf;
+      --color-placeholder: #8f8f88;
+      --color-dash: #5e5e58;
+      --color-trailer: #0a0a09;
+      --color-shade: rgb(0 0 0 / 0.5);
+      --color-backdrop: rgb(0 0 0 / 0.6);
+    }
+  }
+
   body {
-    font-family: var(--font-display);
-    color: white;
-    background: linear-gradient(180deg, var(--color-brand-blue) 0%, var(--color-brand-purple) 100%) fixed;
+    background: var(--color-paper);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
-  a {
-    color: white;
-    text-decoration: none;
-  }
-
-  /* Heading sizes kept from the Bootstrap version of the site. */
-  h1,
-  h4,
-  h5 {
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    line-height: 1.2;
-  }
-  h1 {
-    font-size: calc(1.375rem + 1.5vw);
-  }
-  h4 {
-    font-size: calc(1.275rem + 0.3vw);
-  }
-  h5 {
-    font-size: 1.25rem;
-  }
-  @media (width >= 1200px) {
-    h1 {
-      font-size: 2.5rem;
-    }
-    h4 {
-      font-size: 1.5rem;
-    }
-  }
-
-  label {
-    display: inline-block;
-  }
 }
 
-/* Centered page column with the same widths as before (Bootstrap's .container). */
-@utility page-container {
-  width: 100%;
-  margin-inline: auto;
-  padding-inline: 0.75rem;
-  @media (width >= 576px) {
-    max-width: 540px;
-  }
-  @media (width >= 768px) {
-    max-width: 720px;
-  }
-  @media (width >= 992px) {
-    max-width: 960px;
-  }
-  @media (width >= 1200px) {
-    max-width: 1140px;
-  }
-  @media (width >= 1400px) {
-    max-width: 1320px;
+/* Sideways-scrolling rows without a visible scrollbar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
