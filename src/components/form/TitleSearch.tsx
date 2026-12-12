@@ -77,7 +77,7 @@ export default function TitleSearch({ type, onSelect }: TitleSearchProps) {
         <label className="flex h-[50px] items-center gap-2.5 rounded-xl border-2 border-ink bg-surface px-3.5 text-muted">
           <SearchIcon />
           <ComboboxInput
-            className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted dark:placeholder:text-placeholder"
             placeholder={hint}
             aria-label={hint}
             displayValue={label}

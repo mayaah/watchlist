@@ -3,4 +3,4 @@
  * iPhones zoom the whole page when you tap into anything smaller.
  */
 export const fieldClass =
-  "block w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink outline-none placeholder:text-[#6e6e68] focus:border-ink";
+  "block w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink outline-none placeholder:text-placeholder focus:border-ink";

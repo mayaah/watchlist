@@ -12,7 +12,7 @@ export default function TypeSwitch({ value, onChange }: { value: MediaType; onCh
       {OPTIONS.map(({ type, label }) => (
         <label
           key={type}
-          className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] text-[15px] font-bold has-checked:bg-surface has-checked:shadow-[0_1px_3px_rgba(20,20,20,0.12)] has-focus-visible:outline-2 has-focus-visible:outline-ink"
+          className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] text-[15px] font-bold has-checked:bg-surface has-checked:shadow-[0_1px_3px_var(--color-shade)] has-focus-visible:outline-2 has-focus-visible:outline-ink"
         >
           <input
             type="radio"

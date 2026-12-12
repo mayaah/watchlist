@@ -38,7 +38,7 @@ export default function GenreChips({ type, value, onChange }: GenreChipsProps) {
           </span>
         ))}
       <Menu>
-        <MenuButton className="h-8 cursor-pointer rounded-full border border-dashed border-[#a8a8a0] px-3 text-sm text-muted">
+        <MenuButton className="h-8 cursor-pointer rounded-full border border-dashed border-dash px-3 text-sm text-muted">
           + Add genre
         </MenuButton>
         <MenuItems anchor={{ to: "bottom start", gap: 6, padding: 12 }} className={`z-20 min-w-44 ${popup}`}>

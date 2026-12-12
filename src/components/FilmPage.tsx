@@ -143,14 +143,14 @@ function Film({ movie }: { movie: Movie }) {
         </p>
       )}
 
-      {movie.description && <p className="m-0 text-base leading-[1.55] text-[#2a2a27]">{movie.description}</p>}
+      {movie.description && <p className="m-0 text-base leading-[1.55] text-prose">{movie.description}</p>}
 
       {movie.trailerUrl && <TrailerPlayer key={movie.trailerUrl} url={movie.trailerUrl} title={`${movie.title} trailer`} />}
 
       <div className="flex flex-col gap-2">
         <span className="font-mono text-xs text-muted">NOTES</span>
         <div className="min-h-[72px] rounded-xl border border-line bg-surface px-4 py-3.5 text-[15px] whitespace-pre-wrap">
-          {movie.notes || <span className="text-[#6e6e68]">No notes yet</span>}
+          {movie.notes || <span className="text-placeholder">No notes yet</span>}
         </div>
       </div>
     </div>

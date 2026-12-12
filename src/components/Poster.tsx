@@ -24,7 +24,8 @@ export default function Poster({ movie, className, placeholderText = "text-[9px]
         alt={alt}
         loading="lazy"
         onError={() => setFailedUrl(movie.fullPosterUrl)}
-        className={`flex-none bg-track object-cover ${rounded} ${className}`}
+        // The outline keeps dark posters from blending into the dark background.
+        className={`flex-none bg-track object-cover dark:outline dark:-outline-offset-1 dark:outline-line ${rounded} ${className}`}
       />
     );
   }

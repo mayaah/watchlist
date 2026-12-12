@@ -20,7 +20,7 @@ const typeButton = (on: boolean) =>
 
 const tabLink = (on: boolean) =>
   `flex h-11 items-center justify-center gap-2 rounded-[10px] text-base font-bold ${
-    on ? "bg-surface shadow-[0_1px_3px_rgba(20,20,20,0.12)]" : ""
+    on ? "bg-surface shadow-[0_1px_3px_var(--color-shade)]" : ""
   }`;
 
 /**

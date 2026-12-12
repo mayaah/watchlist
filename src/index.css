@@ -23,9 +23,47 @@
   --color-done-bg: #e3f1e6;
   --color-done-fg: #1f5a2e;
   --color-play: #c2301f;
+  --color-prose: #2a2a27;
+  --color-placeholder: #6e6e68;
+  --color-dash: #a8a8a0;
+  --color-trailer: #1e1e1c;
+  --color-shade: rgb(20 20 20 / 0.12); /* shadows */
+  --color-backdrop: rgb(10 10 10 / 0.45);
 }
 
 @layer base {
+  /* Dark mode follows the device setting: same tokens, other values. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+
+      --color-paper: #141414;
+      --color-surface: #21211f;
+      --color-ink: #f2f2ee;
+      --color-muted: #a3a39b;
+      --color-subtle: #7e7e77;
+      --color-line: #34342f;
+      --color-divider: #2a2a27;
+      --color-track: #0a0a09;
+      --color-outline: #4a4a44;
+      --color-sam-bg: #1b2e4a;
+      --color-sam-fg: #a9cbff;
+      --color-sam-line: #34557f;
+      --color-maya-bg: #40261a;
+      --color-maya-fg: #ffbe94;
+      --color-maya-line: #6e4128;
+      --color-done-bg: #173021;
+      --color-done-fg: #93dba8;
+      --color-play: #e0533f;
+      --color-prose: #d6d6cf;
+      --color-placeholder: #8f8f88;
+      --color-dash: #5e5e58;
+      --color-trailer: #0a0a09;
+      --color-shade: rgb(0 0 0 / 0.5);
+      --color-backdrop: rgb(0 0 0 / 0.6);
+    }
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);

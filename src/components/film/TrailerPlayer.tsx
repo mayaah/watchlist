@@ -10,7 +10,7 @@ export default function TrailerPlayer({ url, title }: { url: string; title: stri
     const src = toEmbedUrl(url);
     return (
       <iframe
-        className="aspect-video w-full rounded-[14px] bg-[#1e1e1c]"
+        className="aspect-video w-full rounded-[14px] bg-trailer"
         src={src + (src.includes("?") ? "&" : "?") + "autoplay=1"}
         title={title}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -23,7 +23,7 @@ export default function TrailerPlayer({ url, title }: { url: string; title: stri
       type="button"
       aria-label="Play trailer"
       onClick={() => setPlaying(true)}
-      className="relative flex aspect-video w-full cursor-pointer items-center justify-center rounded-[14px] bg-[#1e1e1c] text-paper"
+      className="relative flex aspect-video w-full cursor-pointer items-center justify-center rounded-[14px] bg-trailer text-[#f5f5f2]"
     >
       <span className="flex size-[60px] items-center justify-center rounded-full bg-play">
         <PlayIcon />
