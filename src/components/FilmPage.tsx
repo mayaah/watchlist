@@ -13,6 +13,7 @@ import SeenPill from "./film/SeenPill";
 import SeenTag from "./film/SeenTag";
 import TrailerPlayer from "./film/TrailerPlayer";
 import WatchedDate from "./film/WatchedDate";
+import WhereToWatchCard from "./film/WhereToWatchCard";
 import { CheckIcon, ChevronLeftIcon, LockIcon } from "./list/icons";
 import SignInButton from "./member/SignInButton";
 import Poster from "./Poster";
@@ -200,6 +201,8 @@ function Film({ movie, me }: { movie: Movie; me: Person | null }) {
       {movie.description && <p className="m-0 text-base leading-[1.55] text-prose">{movie.description}</p>}
 
       {movie.trailerUrl && <TrailerPlayer key={movie.trailerUrl} url={movie.trailerUrl} title={`${movie.title} trailer`} />}
+
+      <WhereToWatchCard movie={movie} />
 
       <div className="flex flex-col gap-2">
         <span className="font-mono text-xs text-muted">NOTES</span>

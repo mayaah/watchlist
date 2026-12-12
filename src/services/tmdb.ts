@@ -1,5 +1,7 @@
 import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
 import type { MediaType } from "../types";
+import { fold } from "../utils/listFilters";
+import { type PaidOffers, type RawOffers, toPaidOffers, toWatchOffers, type WatchOffer } from "../utils/watchOffers";
 
 /** A movie or TV search result, with TMDB's movie/TV field names unified. */
 export interface TmdbSearchResult {
@@ -12,6 +14,14 @@ export interface TmdbSearchResult {
   /** ISO 639-1 code of the original language, e.g. "en". */
   language: string;
   posterPath: string | null;
+}
+
+export interface WhereToWatch {
+  /** Free, or included in a subscription. */
+  offers: WatchOffer[];
+  paid?: PaidOffers;
+  /** TMDB's page with links to each service. */
+  link?: string;
 }
 
 export interface TmdbGenre {
@@ -106,12 +116,13 @@ function yearOf(date: string | undefined): string | undefined {
 export async function searchTitles(
   type: MediaType,
   query: string,
+  year?: string,
 ): Promise<TmdbSearchResult[]> {
   if (!query.trim()) return [];
 
   const data = await tmdbFetch<{ results?: RawSearchResult[] }>(
     `/search/${type}`,
-    { query, page: "1" },
+    { query, page: "1", ...(year && { [type === "movie" ? "primary_release_year" : "first_air_date_year"]: year }) },
   );
   return (data.results ?? []).map((r) => ({
     id: r.id,
@@ -122,6 +133,25 @@ export async function searchTitles(
     language: r.original_language ?? "",
     posterPath: r.poster_path ?? null,
   }));
+}
+
+/** The TMDB ID for an exact title and year, or undefined if there's no match. */
+export function findTitleId(type: MediaType, title: string, year: string | undefined): Promise<number | undefined> {
+  if (!year) return Promise.resolve(undefined);
+  return cached(`id:${type}:${year}:${title}`, async () => {
+    const results = await searchTitles(type, title, year);
+    // If several match, the first is the best known one.
+    return results.find((r) => r.year === year && fold(r.title) === fold(title))?.id;
+  });
+}
+
+/** Where a title can be watched in the UK. The data comes from JustWatch, which must be credited. */
+export function getWhereToWatch(type: MediaType, id: number): Promise<WhereToWatch> {
+  return cached(`watch:${type}:${id}`, async () => {
+    const data = await tmdbFetch<{ results?: Record<string, RawOffers & { link?: string }> }>(`/${type}/${id}/watch/providers`);
+    const uk = data.results?.GB ?? {};
+    return { offers: toWatchOffers(uk), paid: toPaidOffers(uk), link: uk.link };
+  });
 }
 
 /**

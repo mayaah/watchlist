@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +31,7 @@ const byKey: Record<string, Movie> = {
   cuckoo,
   kane: watched,
   bare,
-  [ALIEN]: { key: ALIEN, type: "movie", title: "Alien", addedBy: "sam" },
+  [ALIEN]: { key: ALIEN, type: "movie", title: "Alien", tmdbId: 348, addedBy: "sam" },
 };
 
 vi.mock("../services/movies", () => ({
@@ -45,6 +45,11 @@ vi.mock("../services/movies", () => ({
 
 const replies: Record<string, unknown> = {
   "/3/genre/movie/list": { genres: [{ id: 18, name: "Drama" }, { id: 35, name: "Comedy" }] },
+  "/3/search/movie": { results: [{ id: 510, title: "One Flew Over the Cuckoo's Nest", release_date: "1975-11-19" }] },
+  "/3/movie/510/watch/providers": {
+    results: { GB: { link: "https://www.themoviedb.org/movie/510/watch", flatrate: [{ provider_id: 11, provider_name: "MUBI" }], buy: [{ provider_id: 2, provider_name: "Sky Store" }] } },
+  },
+  "/3/movie/348/watch/providers": { results: {} },
   "/3/configuration/languages": [{ iso_639_1: "en", english_name: "English" }],
 };
 
@@ -181,6 +186,25 @@ describe("Film page", () => {
     expect(screen.getByText("Tap to rate")).toBeInTheDocument();
     expect(screen.getByText("Not rated yet")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Clear your rating" })).not.toBeInTheDocument();
+  });
+
+  it("lists where to watch it, looking up older titles by title and year", async () => {
+    open("/movie/cuckoo");
+    const card = within(screen.getByRole("region", { name: "Where to watch" }));
+    expect(card.getByRole("status", { name: "Loading streaming services" })).toBeInTheDocument();
+    const rows = await card.findAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual(["MMUBISubscription", "£BuySky Store"]);
+    expect(card.getByRole("link", { name: "See all options" })).toHaveAttribute("href", "https://www.themoviedb.org/movie/510/watch");
+    expect(card.getByText("JustWatch")).toBeInTheDocument();
+    expect(updateMovie).not.toHaveBeenCalled();
+  });
+
+  it("says when it isn't streaming here, and hides the card when it can't be looked up", async () => {
+    const { unmount } = open(`/movie/${ALIEN}`);
+    expect(await screen.findByText("Not streaming in the UK")).toBeInTheDocument();
+    unmount();
+    open("/movie/bare"); // no year or TMDB ID
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Where to watch" })).not.toBeInTheDocument());
   });
 
   it("loads the trailer only after Play is pressed", async () => {
