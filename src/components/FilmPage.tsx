@@ -4,10 +4,11 @@ import { useGenreNames } from "../hooks/useGenreNames";
 import { useLanguageNames } from "../hooks/useLanguageNames";
 import { useMember } from "../hooks/useMember";
 import { useMovie } from "../hooks/useMovie";
-import { type MovieUpdate, updateMovie } from "../services/movies";
-import { type Movie, PERSON_NAMES } from "../types";
+import { type MovieUpdate, setRating, updateMovie } from "../services/movies";
+import { type Movie, type Person, PERSON_NAMES } from "../types";
 import { addedAt, addedDay } from "../utils/addedDate";
 import { formatRuntime, formatWatchedDay } from "../utils/format";
+import RatingsCard from "./film/RatingsCard";
 import SeenPill from "./film/SeenPill";
 import SeenTag from "./film/SeenTag";
 import TrailerPlayer from "./film/TrailerPlayer";
@@ -31,7 +32,7 @@ export default function FilmPage() {
       <TopBar editTo={movie ? `/movie/${movie.key}/edit` : undefined} />
       {/* Wait to know who's looking, so the page doesn't switch versions. */}
       {movie ? (
-        !member.loading && <Film key={movie.key} movie={movie} canEdit={member.person !== null} />
+        !member.loading && <Film key={movie.key} movie={movie} me={member.person} />
       ) : (
         !loading && <p className="px-5 py-12 text-center text-[15px] text-muted">This title isn't on the watchlist (anymore).</p>
       )}
@@ -74,19 +75,20 @@ function addedFact({ key, addedBy }: Movie): string | undefined {
   return [`${day} ${year}`, addedBy && PERSON_NAMES[addedBy]].filter(Boolean).join(" · ");
 }
 
-/** `canEdit` is false for visitors: they see everything, without any controls. */
-function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
+/** `me` is null for visitors: they see everything, without any controls. */
+function Film({ movie, me }: { movie: Movie; me: Person | null }) {
+  const canEdit = me !== null;
   const genreNames = useGenreNames(movie.type);
   const languageNames = useLanguageNames();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
 
   // Writes go straight to Firebase; the live subscription updates the page.
-  const save = async (changes: MovieUpdate) => {
+  const run = async (write: () => Promise<void>) => {
     setSaving(true);
     setError(false);
     try {
-      await updateMovie(movie.key, changes);
+      await write();
     } catch (e) {
       console.error(e);
       setError(true);
@@ -94,6 +96,7 @@ function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
       setSaving(false);
     }
   };
+  const save = (changes: MovieUpdate) => run(() => updateMovie(movie.key, changes));
 
   const genres = (movie.genres ?? []).map((genreId) => genreNames[genreId]).filter(Boolean).join(", ");
   const facts: [label: string, value: ReactNode][] = [
@@ -105,7 +108,7 @@ function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
   ];
 
   return (
-    <div className="flex flex-col gap-[22px] px-5 pt-5 pb-9">
+    <div className="flex flex-col gap-5 px-5 pt-5 pb-9">
       <div className="flex gap-4">
         <Poster
           movie={movie}
@@ -164,8 +167,16 @@ function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
         </div>
       )}
 
+      {(movie.watchedDate !== undefined || movie.samHasSeen || movie.mayaHasSeen) && (
+        <RatingsCard
+          ratings={movie.ratings ?? {}}
+          me={me}
+          onRate={(stars) => me && run(() => setRating(movie.key, me, stars))}
+        />
+      )}
+
       {(canEdit || movie.samHasSeen || movie.mayaHasSeen) && (
-        <div className="-mt-2 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-mono text-xs text-muted">SEEN BEFORE</span>
           {canEdit ? (
             <>

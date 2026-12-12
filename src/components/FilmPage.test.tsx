@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { updateMovie } from "../services/movies";
+import { setRating, updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import AsMember from "../test/AsMember";
@@ -22,6 +22,7 @@ const cuckoo: Movie = {
   trailerUrl: "https://www.youtube.com/embed/abc",
   notes: "Dad recommended it",
   samHasSeen: true,
+  ratings: { sam: 4.5, maya: 3 },
 };
 const watched: Movie = { key: "kane", type: "movie", title: "Citizen Kane", watchedDate: new Date(2026, 11, 11, 20).getTime() };
 const bare: Movie = { key: "bare", type: "movie", title: "Bare" };
@@ -39,6 +40,7 @@ vi.mock("../services/movies", () => ({
     return () => {};
   },
   updateMovie: vi.fn(() => Promise.resolve()),
+  setRating: vi.fn(() => Promise.resolve()),
 }));
 
 const replies: Record<string, unknown> = {
@@ -48,6 +50,7 @@ const replies: Record<string, unknown> = {
 
 beforeEach(() => {
   vi.mocked(updateMovie).mockClear();
+  vi.mocked(setRating).mockClear();
   vi.setSystemTime(new Date(2026, 11, 12, 10));
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.stubGlobal(
@@ -159,6 +162,27 @@ describe("Film page", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save");
   });
 
+  it("shows ratings once watched or seen; you can only change your own", () => {
+    const { unmount } = open("/movie/bare");
+    expect(screen.queryByRole("region", { name: "Ratings" })).not.toBeInTheDocument();
+    unmount();
+
+    open("/movie/cuckoo");
+    expect(screen.getByRole("img", { name: "Sam: 4.5 out of 5 stars" })).toBeInTheDocument();
+    const mine = screen.getAllByRole("slider");
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toHaveAttribute("aria-valuenow", "3");
+    fireEvent.keyDown(mine[0], { key: "ArrowRight" });
+    expect(setRating).toHaveBeenCalledWith("cuckoo", "maya", 3.5);
+  });
+
+  it("invites you to rate, and says when the other hasn't", () => {
+    open("/movie/kane");
+    expect(screen.getByText("Tap to rate")).toBeInTheDocument();
+    expect(screen.getByText("Not rated yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Clear your rating" })).not.toBeInTheDocument();
+  });
+
   it("loads the trailer only after Play is pressed", async () => {
     const user = userEvent.setup();
     open("/movie/cuckoo");
@@ -172,8 +196,9 @@ describe("Film page", () => {
     const user = userEvent.setup();
     const { unmount } = open("/movie/cuckoo", undefined, { visitor: true });
     expect(screen.getByText("Dad recommended it")).toBeInTheDocument();
-    expect(screen.getByText("Sam")).toBeInTheDocument();
-    expect(screen.queryByText("Maya")).not.toBeInTheDocument(); // hasn't seen it
+    expect(screen.getByText("SEEN BEFORE").parentElement).toHaveTextContent(/^SEEN BEFORESam$/); // Maya hasn't
+    expect(screen.getByRole("img", { name: "Maya: 3 out of 5 stars" })).toBeInTheDocument();
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
       "Sign in to edit",

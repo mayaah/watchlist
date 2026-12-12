@@ -55,6 +55,11 @@ describe("toMovie", () => {
     expect(movie.samHasSeen).toBe(false);
   });
 
+  it("reads ratings, leaving out whoever hasn't rated", () => {
+    expect(toMovie(snapshot("k4", { title: "X", ratings: { sam: 4.5 } })).ratings).toEqual({ sam: 4.5 });
+    expect(toMovie(snapshot("k5", { title: "X" })).ratings).toBeUndefined();
+  });
+
   it("converts numbers that were saved as strings from the form", () => {
     const movie = toMovie(snapshot("k3", { title: "X", runtime: "117", year: 1979 }));
     expect(movie.runtime).toBe(117);
