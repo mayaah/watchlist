@@ -6,10 +6,15 @@ import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import ToWatch from "./ToWatch";
 
+// Push keys, so titles have a date added: Kane is the newest, Good Morning the oldest.
+const KANE = "-NZHaKM2QOSqJ5-sweG9";
+const JEANNE = "-NT0Ujcs4aVLgWIFWCOi";
+const MORNING = "-NT067fwdggg-Ow7Gx_T";
+
 const movies: Movie[] = [
-  { key: "kane", type: "movie", title: "Citizen Kane", year: "1941", runtime: 119, genres: [18, 9648], mayaHasSeen: true },
-  { key: "jeanne", type: "movie", title: "Jeanne Dielman", year: "1975", runtime: 202, genres: [18] },
-  { key: "morning", type: "movie", title: "Good Morning", year: "1959", runtime: 94, genres: [35], samHasSeen: true },
+  { key: KANE, type: "movie", title: "Citizen Kane", year: "1941", runtime: 119, genres: [18, 9648], mayaHasSeen: true },
+  { key: JEANNE, type: "movie", title: "Jeanne Dielman", year: "1975", runtime: 202, genres: [18] },
+  { key: MORNING, type: "movie", title: "Good Morning", year: "1959", runtime: 94, genres: [35], samHasSeen: true },
   { key: "seen", type: "movie", title: "Already Seen", year: "2000", watchedDate: 1_700_000_000_000 },
   { key: "flea", type: "tv", title: "Fleabag", year: "2016", runtime: 26, genres: [35] },
 ];
@@ -37,6 +42,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   clearTmdbCache();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -64,12 +70,13 @@ describe("To watch", () => {
   it("shows unwatched films with their details, tags and live counts", async () => {
     renderAt();
     expect(titles()).toEqual(["Citizen Kane", "Jeanne Dielman", "Good Morning"]);
+    expect(screen.getByText("3 FILMS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "To watch 3" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Watched 1" })).toBeInTheDocument();
     expect(await screen.findByText("1941 · 1h 59m · Drama")).toBeInTheDocument();
 
     const kane = screen.getByRole("link", { name: /Citizen Kane/ });
-    expect(kane).toHaveAttribute("href", "/movie/kane");
+    expect(kane).toHaveAttribute("href", `/movie/${KANE}`);
     expect(within(kane).getByText("Maya's seen it")).toBeInTheDocument();
     expect(within(screen.getByRole("link", { name: /Jeanne/ })).getByText("New to both")).toBeInTheDocument();
   });
@@ -133,12 +140,43 @@ describe("To watch", () => {
     expect(titles()).toHaveLength(3);
   });
 
+  it("sorts from the sheet, and remembers the choice", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderAt();
+    // Newest first by default, with the date added on each row.
+    expect(within(screen.getByRole("link", { name: /Good Morning/ })).getByText("ADDED")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Sort: Recently added" }));
+    const sheet = await screen.findByRole("dialog", { name: "Sort by" });
+    expect(within(sheet).getAllByRole("radio")).toHaveLength(5);
+    expect(within(sheet).getByRole("radio", { name: /Recently added/ })).toBeChecked();
+    await user.click(within(sheet).getByRole("radio", { name: /Shortest first/ }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(titles()).toEqual(["Good Morning", "Citizen Kane", "Jeanne Dielman"]);
+    expect(screen.queryByText("ADDED")).not.toBeInTheDocument();
+
+    unmount();
+    renderAt();
+    expect(screen.getByRole("button", { name: "Sort: Shortest" })).toBeInTheDocument();
+    expect(titles()).toEqual(["Good Morning", "Citizen Kane", "Jeanne Dielman"]);
+  });
+
+  it("closes the sort sheet from the backdrop without changing anything", async () => {
+    const user = userEvent.setup();
+    renderAt();
+    await user.click(screen.getByRole("button", { name: "Sort: Recently added" }));
+    await user.click(await screen.findByRole("button", { name: "Close sort options" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(titles()).toEqual(["Citizen Kane", "Jeanne Dielman", "Good Morning"]);
+  });
+
   it("shuffle picks from the titles currently shown", async () => {
     const user = userEvent.setup();
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     renderAt();
     await user.click(screen.getByRole("button", { name: "New to both" }));
     await user.click(screen.getByRole("button", { name: "Pick a random film" }));
-    expect(screen.getByTestId("where")).toHaveTextContent("/movie/jeanne");
+    expect(screen.getByTestId("where")).toHaveTextContent(`/movie/${JEANNE}`);
   });
 });

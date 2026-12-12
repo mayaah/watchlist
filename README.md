@@ -3,7 +3,7 @@
 A shared watchlist of movies and TV shows for Sam and Maya. Search TMDB to add
 a title (the poster, runtime, genres and trailer fill in automatically), mark
 who has seen it, filter for something under two hours, or let shuffle pick an
-unwatched title. Watched titles are kept in a diary, month by month.
+unwatched title. Sort by date added, runtime, release year or title. Watched titles are kept in a diary, month by month.
 
 **Stack:** React 19 · TypeScript (strict) · Vite · React Router 7 ·
 Tailwind CSS 4 · Headless UI · Firebase Realtime Database · TMDB API ·
@@ -80,14 +80,14 @@ src/
     tmdb.ts              all TMDB calls (search, details, genres, languages), cached
   hooks/                 live database subscriptions, TMDB genre/language names,
                          and the Films/TV choice (kept in the URL as ?type=tv)
-  utils/                 pure helpers: filters, months, formatting, YouTube links
+  utils/                 pure helpers: filters, sorting, dates, formatting, YouTube links
   components/
     ToWatch, Watched     the two lists, built from list/ (header, chips, rows)
     FilmPage             one title (film/ has the trailer and Sam/Maya pills)
     AddFilm, EditFilm    Add and Edit, both around form/FilmForm
     form/                the form, TMDB search, genre and language pickers
     ui/                  Input, Textarea and shared field/dropdown styles
-  index.css              Tailwind setup and theme (colors, DM Sans and DM Mono)
+  index.css              Tailwind setup and theme (fonts; light and dark colors)
 ```
 
 Tests sit next to the code they test (`*.test.ts(x)`). They never touch the
@@ -107,6 +107,9 @@ Each title is stored under `movies/<key>` in the Realtime Database:
 | `fullPosterUrl`, `trailerUrl` | string | optional |
 | `samHasSeen`, `mayaHasSeen` | boolean | |
 | `watchedDate` | number | milliseconds since 1970; set by **Mark as watched** |
+
+The date a title was added isn't a field: it's decoded from the Firebase push
+key (`utils/addedDate.ts`).
 
 `services/movies.ts` (`toMovie`) tolerates older records, e.g. runtimes saved
 as text.

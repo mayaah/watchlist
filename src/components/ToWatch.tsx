@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useGenreNames } from "../hooks/useGenreNames";
+import { useListSort } from "../hooks/useListSort";
 import { useMediaType } from "../hooks/useMediaType";
 import { useMovies } from "../hooks/useMovies";
 import {
@@ -12,11 +13,14 @@ import {
   toWatchOf,
   watchedOf,
 } from "../utils/listFilters";
+import { isByDateAdded, sortMovies } from "../utils/listSort";
+import { countLabel } from "../utils/watchedGroups";
 import FilmRow from "./list/FilmRow";
 import FilterChips from "./list/FilterChips";
 import { ShuffleIcon } from "./list/icons";
 import ListLayout from "./list/ListLayout";
 import SearchField from "./list/SearchField";
+import SortControl from "./list/SortControl";
 
 /** The To watch list (`/`, `/movies`). */
 export default function ToWatch() {
@@ -27,11 +31,16 @@ export default function ToWatch() {
   const { pathname, search } = useLocation();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter | null>(null);
+  const [sort, setSort] = useListSort();
 
   const toWatch = useMemo(() => toWatchOf(movies, type), [movies, type]);
   const shown = useMemo(
-    () => toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, filter)),
-    [toWatch, query, filter],
+    () =>
+      sortMovies(
+        toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, filter)),
+        sort,
+      ),
+    [toWatch, query, filter, sort],
   );
   const genres = useMemo(
     () =>
@@ -78,8 +87,14 @@ export default function ToWatch() {
         </>
       }
     >
+      {!loading && (
+        <div className="flex items-center justify-between pt-1.5 pb-0.5">
+          <span className="font-mono text-xs text-muted">{countLabel(shown.length, type)}</span>
+          <SortControl value={sort} onChange={setSort} type={type} />
+        </div>
+      )}
       {shown.map((movie) => (
-        <FilmRow key={movie.key} movie={movie} genreNames={genreNames} />
+        <FilmRow key={movie.key} movie={movie} genreNames={genreNames} showAdded={isByDateAdded(sort)} />
       ))}
       {!loading && shown.length === 0 && (
         <p className="my-12 text-center text-[15px] text-muted">

@@ -33,16 +33,20 @@ export function dayAndWeekday(time: number): { day: string; weekday: string } {
   };
 }
 
+/** "1 FILM", "5 FILMS", "2 SHOWS". */
+export const countLabel = (n: number, type: MediaType) =>
+  `${n} ${type === "tv" ? "SHOW" : "FILM"}${n === 1 ? "" : "S"}`;
+
 /**
  * "4 FILMS · 7H 54M WATCHED TOGETHER". For TV only the count: a show's
  * runtime is one episode, so adding them up would be misleading.
  */
 export function watchedSummary(watched: Movie[], type: MediaType): string {
-  const n = watched.length;
-  if (type === "tv") return `${n} ${n === 1 ? "SHOW" : "SHOWS"}`;
+  const count = countLabel(watched.length, type);
+  if (type === "tv") return count;
 
   const minutes = watched.reduce((sum, movie) => sum + (movie.runtime ?? 0), 0);
   const hours = Math.floor(minutes / 60);
   const time = hours > 0 ? `${hours}H ${minutes % 60}M` : `${minutes}M`;
-  return `${n} ${n === 1 ? "FILM" : "FILMS"} · ${time} WATCHED TOGETHER`;
+  return `${count} · ${time} WATCHED TOGETHER`;
 }

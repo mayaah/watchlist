@@ -42,6 +42,12 @@ export const ChevronRightIcon = () => (
   </svg>
 );
 
+export const ChevronDownIcon = () => (
+  <svg {...svg(14, 2.5)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
 export const SortIcon = () => (
   <svg {...svg(16, 2)}>
     <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
