@@ -23,6 +23,9 @@
   --color-done-bg: #e3f1e6;
   --color-done-fg: #1f5a2e;
   --color-done-pressed: #c9e6d0;
+  --color-watching-bg: #ece7ff;
+  --color-watching-fg: #4b2fb8;
+  --color-watching-line: #d3c9fb;
   --color-play: #c2301f;
   --color-warn-bg: #fff1cc;
   --color-warn-fg: #6b4a00;
@@ -65,6 +68,9 @@
       --color-done-bg: #173021;
       --color-done-fg: #93dba8;
       --color-done-pressed: #24432f;
+      --color-watching-bg: #261f45;
+      --color-watching-fg: #c9bcff;
+      --color-watching-line: #463a7a;
       --color-play: #e0533f;
       --color-warn-bg: #3a2e0e;
       --color-warn-fg: #f5d27a;

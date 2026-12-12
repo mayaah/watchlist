@@ -28,7 +28,10 @@ const cuckoo: Movie = {
 const watched: Movie = { key: "kane", type: "movie", title: "Citizen Kane", watchedDate: new Date(2026, 11, 11, 20).getTime() };
 const bare: Movie = { key: "bare", type: "movie", title: "Bare" };
 const ALIEN = "-NZHaKM2QOSqJ5-sweG9"; // a real push key: added 1 Jul 2023
+const heat: Movie = { key: "heat", type: "movie", title: "Heat", watchingSince: new Date(2026, 11, 8, 20).getTime() };
 const byKey: Record<string, Movie> = {
+  heat,
+  both: { ...heat, key: "both", watchedDate: new Date(2026, 11, 10, 20).getTime() },
   cuckoo,
   kane: watched,
   bare,
@@ -113,7 +116,7 @@ describe("Film page", () => {
   it("marks as watched with today's date", async () => {
     const user = userEvent.setup();
     open("/movie/cuckoo");
-    await user.click(screen.getByRole("button", { name: "Mark as watched" }));
+    await user.click(screen.getByRole("button", { name: "Watched" }));
     expect(updateMovie).toHaveBeenCalledWith("cuckoo", { watchedDate: expect.any(Number) });
     const { watchedDate } = vi.mocked(updateMovie).mock.calls[0][1];
     expect(new Date(watchedDate!).toDateString()).toBe("Sat Dec 12 2026");
@@ -123,9 +126,39 @@ describe("Film page", () => {
     const user = userEvent.setup();
     open("/movie/kane");
     expect(screen.getByText("Fri 11 Dec")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Mark as watched" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /watch/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(updateMovie).toHaveBeenCalledWith("kane", { watchedDate: null });
+  });
+
+  it("starts watching, can change the start date, and stops", async () => {
+    const user = userEvent.setup();
+    const { unmount } = open("/movie/cuckoo");
+    await user.click(screen.getByRole("button", { name: "Start watching" }));
+    expect(updateMovie).toHaveBeenLastCalledWith("cuckoo", { watchingSince: expect.any(Number) });
+    unmount();
+
+    open("/movie/heat");
+    expect(screen.getByText("Tue 8 Dec")).toHaveTextContent("since Tue 8 Dec");
+    expect(screen.queryByRole("button", { name: "Start watching" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Change start date"), { target: { value: "2026-12-07" } });
+    expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: new Date(2026, 11, 7, 12).getTime() });
+    await user.click(screen.getByRole("button", { name: "Stop" }));
+    expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: null });
+  });
+
+  it("keeps the start date once watched, so Undo goes back to Watching", async () => {
+    const user = userEvent.setup();
+    const { unmount } = open("/movie/heat");
+    await user.click(screen.getByRole("button", { name: "Mark as watched" }));
+    expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchedDate: expect.any(Number) });
+    unmount();
+
+    open("/movie/both");
+    expect(screen.getByText("Thu 10 Dec")).toBeInTheDocument();
+    expect(screen.queryByText(/since/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(updateMovie).toHaveBeenLastCalledWith("both", { watchedDate: null });
   });
 
   it("changes the watched date, but not to a future one", () => {
@@ -164,7 +197,7 @@ describe("Film page", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(updateMovie).mockRejectedValueOnce(new Error("offline"));
     open("/movie/cuckoo");
-    await user.click(screen.getByRole("button", { name: "Mark as watched" }));
+    await user.click(screen.getByRole("button", { name: "Watched" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save");
   });
 
@@ -242,6 +275,12 @@ describe("Film page", () => {
     expect(screen.queryByLabelText("Change watched date")).not.toBeInTheDocument();
     expect(screen.queryByText("SEEN BEFORE")).not.toBeInTheDocument();
     expect(screen.getByText("No notes.")).toBeInTheDocument();
+  });
+
+  it("shows visitors that it's being watched", () => {
+    open("/movie/heat", undefined, { visitor: true });
+    expect(screen.getByText(/Watching · since Tue 8 Dec$/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /watch|stop/i })).not.toBeInTheDocument();
   });
 
   it("says so when the title doesn't exist", () => {

@@ -14,6 +14,7 @@ const severance: Movie = { key: "sev", type: "tv", title: "Severance", genres: [
 // Added 1 Jul 2023, going by its push key.
 const obscure: Movie = { key: "-NZHaKM2QOSqJ5-sweG9", type: "movie", title: "Obscure Film", year: "2001" };
 const alien: Movie = { key: "alien", type: "movie", title: "Alien", year: "1979", watchedDate: new Date(2026, 11, 9, 12).getTime() };
+const heat: Movie = { key: "heat", type: "movie", title: "Heat", year: "1995", watchingSince: new Date(2026, 11, 8, 12).getTime() };
 const byKey: Record<string, Movie> = { kane, sev: severance };
 
 vi.mock("../services/movies", () => ({
@@ -22,7 +23,7 @@ vi.mock("../services/movies", () => ({
     return () => {};
   },
   subscribeAll: (onChange: (movies: Movie[]) => void) => {
-    onChange([kane, severance, obscure, alien]);
+    onChange([kane, severance, obscure, alien, heat]);
     return () => {};
   },
   createMovie: vi.fn(() => Promise.resolve("new-key")),
@@ -173,6 +174,15 @@ describe("Add", () => {
     expect(screen.queryByText(/^Already/)).not.toBeInTheDocument();
   });
 
+  it("warns about a title that's being watched", async () => {
+    const user = userEvent.setup();
+    open("/add");
+    await user.type(screen.getByLabelText("TITLE"), "Heat");
+    await user.type(screen.getByLabelText("YEAR"), "1995");
+    expect(screen.getByText("Already watching")).toBeInTheDocument();
+    expect(screen.getByText("Started 8 Dec 2026. You can still add it again.")).toBeInTheDocument();
+  });
+
   it("forgets the search result when the title is changed by hand", async () => {
     const user = userEvent.setup();
     open("/add");
@@ -180,7 +190,8 @@ describe("Add", () => {
     await user.click(await screen.findByRole("option", { name: "Alien (1979)" }));
     await screen.findByText("Filled in");
     await user.type(screen.getByLabelText("TITLE"), "s");
-    await user.click(screen.getByRole("button", { name: "Add to watchlist" }));
+    // Waits: the search dropdown hides the rest of the page until it has closed.
+    await user.click(await screen.findByRole("button", { name: "Add to watchlist" }));
     expect(vi.mocked(createMovie).mock.calls[0][0]).not.toHaveProperty("tmdbId");
   });
 

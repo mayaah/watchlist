@@ -1,12 +1,14 @@
 import { Link } from "react-router";
 import type { Movie } from "../../types";
 import { addedAt, addedDay } from "../../utils/addedDate";
+import { isWatching } from "../../utils/listFilters";
 import { WarningIcon } from "../list/icons";
 
 /** Says that a title is already on the list. Only a warning: it can still be added. */
 export default function DuplicateNotice({ movie }: { movie: Movie }) {
   const watched = movie.watchedDate !== undefined;
-  const time = movie.watchedDate ?? addedAt(movie.key);
+  const watching = isWatching(movie);
+  const time = movie.watchedDate ?? (watching ? movie.watchingSince : addedAt(movie.key));
   const date = time === undefined ? undefined : addedDay(time);
   const list = watched ? "/watched" : "/movies";
 
@@ -16,9 +18,9 @@ export default function DuplicateNotice({ movie }: { movie: Movie }) {
         <WarningIcon />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-bold">{watched ? `Already watched · ${date?.day}` : "Already on To watch"}</span>
+        <span className="text-[15px] font-bold">{watched ? `Already watched · ${date?.day}` : watching ? "Already watching" : "Already on To watch"}</span>
         <span className="text-[13px]">
-          {date && `${watched ? "Watched" : "Added"} ${date.day} ${date.year}. `}You can still add it again.
+          {date && `${watched ? "Watched" : watching ? "Started" : "Added"} ${date.day} ${date.year}. `}You can still add it again.
         </span>
       </span>
       <Link

@@ -48,6 +48,11 @@ export interface Movie {
   mayaHasSeen?: boolean;
   /** Missing when nobody has rated it. Changed with `setRating`. */
   ratings?: Ratings;
+  /**
+   * When they started watching it, in milliseconds since the epoch. Kept once
+   * it's watched, so undoing that puts it back under Watching.
+   */
+  watchingSince?: number;
   /** When it was marked as watched, in milliseconds since the epoch. */
   watchedDate?: number;
 }

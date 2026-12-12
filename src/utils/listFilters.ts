@@ -11,7 +11,14 @@ export type ListFilter =
 
 export const isWatched = (movie: Movie) => movie.watchedDate !== undefined;
 
-/** Unwatched titles of one type, in database order. */
+/** Started, but not marked as watched yet. */
+export const isWatching = (movie: Movie) => !isWatched(movie) && movie.watchingSince !== undefined;
+
+/** Films and shows being watched, the one started first at the top. */
+export const watchingOf = (movies: Movie[]) =>
+  movies.filter(isWatching).sort((a, b) => (a.watchingSince ?? 0) - (b.watchingSince ?? 0));
+
+/** Unwatched titles of one type (including those being watched), in database order. */
 export const toWatchOf = (movies: Movie[], type: MediaType) =>
   movies.filter((movie) => movie.type === type && !isWatched(movie));
 

@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import AsMember from "../test/AsMember";
@@ -15,7 +16,7 @@ const KANE = "-NZHaKM2QOSqJ5-sweG9";
 const JEANNE = "-NT0Ujcs4aVLgWIFWCOi";
 const MORNING = "-NT067fwdggg-Ow7Gx_T";
 
-const movies: Movie[] = [
+const initial: Movie[] = [
   { key: KANE, type: "movie", title: "Citizen Kane", year: "1941", runtime: 119, genres: [18, 9648], mayaHasSeen: true },
   { key: JEANNE, type: "movie", title: "Jeanne Dielman", year: "1975", runtime: 202, genres: [18] },
   { key: MORNING, type: "movie", title: "Good Morning", year: "1959", runtime: 94, genres: [35], samHasSeen: true },
@@ -23,11 +24,16 @@ const movies: Movie[] = [
   { key: "flea", type: "tv", title: "Fleabag", year: "2016", runtime: 26, genres: [35] },
 ];
 
+let movies = initial;
+const heat: Movie = { key: "heat", type: "movie", title: "Heat", year: "1995", runtime: 170, watchingSince: new Date(2023, 3, 16).getTime() };
+const horses: Movie = { key: "horses", type: "tv", title: "Slow Horses", year: "2022", watchingSince: new Date(2023, 3, 15).getTime() };
+
 vi.mock("../services/movies", () => ({
   subscribeAll: (onChange: (list: Movie[]) => void) => {
     onChange(movies);
     return () => {};
   },
+  updateMovie: vi.fn(() => Promise.resolve()),
 }));
 
 // Kane is on iPlayer, Good Morning on Netflix; Jeanne Dielman can only be rented.
@@ -58,6 +64,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  movies = initial;
+  vi.mocked(updateMovie).mockClear();
+  vi.useRealTimers();
   localStorage.clear();
   clearTmdbCache();
   vi.unstubAllGlobals();
@@ -69,7 +78,7 @@ function Where() {
   return <div data-testid="where">{location.pathname + location.search}</div>;
 }
 
-const renderAt = (url = "/movies") =>
+const renderAt = (url = "/movies", wrapper: typeof AsMember | undefined = AsMember) =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <Routes>
@@ -77,7 +86,7 @@ const renderAt = (url = "/movies") =>
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
-    { wrapper: AsMember },
+    { wrapper },
   );
 
 const titles = () =>
@@ -87,7 +96,8 @@ describe("To watch", () => {
   it("shows unwatched films with their details, tags and live counts", async () => {
     renderAt();
     expect(titles()).toEqual(["Citizen Kane", "Jeanne Dielman", "Good Morning"]);
-    expect(screen.getByText("3 FILMS")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "UP NEXT · 3" })).toBeInTheDocument();
+    expect(screen.queryByText(/WATCHING NOW/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "To watch 3" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Watched 1" })).toBeInTheDocument();
     expect(await screen.findByText("1941 · 1h 59m · Drama")).toBeInTheDocument();
@@ -248,5 +258,102 @@ describe("To watch", () => {
   it("leads to picking services when there are none yet", () => {
     renderAt("/movies");
     expect(screen.getByRole("link", { name: "On our services · Set up" })).toHaveAttribute("href", "/services");
+  });
+
+  describe("Watching now", () => {
+    const section = () => within(screen.getByRole("region", { name: "WATCHING NOW · 2" }));
+
+    it("lists films and shows being watched, first started first, and not under Up next", () => {
+      movies = [...initial, heat, horses];
+      renderAt();
+      const cards = section().getAllByRole("listitem");
+      expect(cards).toHaveLength(2);
+      expect(cards[0]).toHaveTextContent("Slow HorsesTV2022Since 15 Apr 2023");
+      expect(cards[1]).toHaveTextContent("HeatFILM1995 · 2h 50mSince 16 Apr 2023");
+      expect(screen.getByRole("heading", { name: "UP NEXT · 3" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "To watch 4" })).toBeInTheDocument(); // the films
+    });
+
+    it("is narrowed by the search, but not by the filters", async () => {
+      const user = userEvent.setup();
+      movies = [...initial, heat, horses];
+      renderAt();
+      await user.click(screen.getByRole("button", { name: "Under 2 hours" }));
+      expect(section().getAllByRole("listitem")).toHaveLength(2);
+      await user.type(screen.getByRole("searchbox"), "heat");
+      expect(screen.getByRole("region", { name: "WATCHING NOW · 1" })).toHaveTextContent("Heat");
+      expect(screen.queryByText("Nothing matches that filter.")).not.toBeInTheDocument();
+    });
+
+    it("marks as watched with Done; Undo puts everything back", async () => {
+      const user = userEvent.setup();
+      movies = [...initial, heat, horses];
+      renderAt();
+      await user.click(screen.getByRole("button", { name: "Mark Slow Horses as watched" }));
+      expect(updateMovie).toHaveBeenLastCalledWith("horses", { watchedDate: expect.any(Number) });
+      expect(screen.getByRole("status")).toHaveTextContent("Slow Horses marked as watched");
+
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(updateMovie).toHaveBeenLastCalledWith("horses", { watchingSince: horses.watchingSince, watchedDate: null });
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("hides the message after five seconds", () => {
+      vi.useFakeTimers();
+      movies = [...initial, heat];
+      renderAt();
+      fireEvent.click(screen.getByRole("button", { name: "Mark Heat as watched" }));
+      act(() => vi.advanceTimersByTime(4900));
+      expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("says so when saving fails", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.mocked(updateMovie).mockRejectedValueOnce(new Error("offline"));
+      movies = [...initial, heat];
+      renderAt();
+      await user.click(screen.getByRole("button", { name: "Mark Heat as watched" }));
+      expect(await screen.findByText("Couldn't save. Try again.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    });
+
+    it("moves titles from the long-press menu, with Undo", async () => {
+      const user = userEvent.setup();
+      movies = [...initial, heat];
+      renderAt();
+      const choose = async (title: string, action: string) => {
+        fireEvent.contextMenu(screen.getByRole("link", { name: new RegExp(title) }));
+        await user.click(within(await screen.findByRole("dialog", { name: title })).getByRole("button", { name: action }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      };
+
+      await choose("Citizen Kane", "Watching");
+      expect(updateMovie).toHaveBeenLastCalledWith(KANE, { watchingSince: expect.any(Number) });
+      expect(screen.getByRole("status")).toHaveTextContent("Moved to Watching");
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(updateMovie).toHaveBeenLastCalledWith(KANE, { watchingSince: null, watchedDate: null });
+
+      await choose("Heat", "Stop");
+      expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: null });
+      expect(screen.getByRole("status")).toHaveTextContent("Moved back to To watch");
+      await user.click(screen.getByRole("button", { name: "Undo" }));
+      expect(updateMovie).toHaveBeenLastCalledWith("heat", { watchingSince: heat.watchingSince, watchedDate: null });
+    });
+
+    it("has no shortcuts for visitors", () => {
+      renderAt("/movies", ({ children }) => <>{children}</>);
+      expect(fireEvent.contextMenu(screen.getByRole("link", { name: /Citizen Kane/ }))).toBe(true); // the browser's own menu
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("has no Done button for visitors", () => {
+      movies = [...initial, heat, horses];
+      renderAt("/movies", ({ children }) => <>{children}</>);
+      expect(section().getAllByRole("link")).toHaveLength(2);
+      expect(section().queryByRole("button")).not.toBeInTheDocument();
+    });
   });
 });
