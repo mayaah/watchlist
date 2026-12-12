@@ -23,6 +23,15 @@
   --color-done-bg: #e3f1e6;
   --color-done-fg: #1f5a2e;
   --color-play: #c2301f;
+  --color-warn-bg: #fff1cc;
+  --color-warn-fg: #6b4a00;
+  --color-warn-line: #f0d58a;
+  --color-error-bg: #fde3e0;
+  --color-error-fg: #9b2414;
+  --color-error-line: #f3b8b0;
+  --color-google-bg: #ffffff; /* from Google's sign-in button guidelines */
+  --color-google-fg: #1f1f1f;
+  --color-google-line: #747775;
   --color-prose: #2a2a27;
   --color-placeholder: #6e6e68;
   --color-dash: #a8a8a0;
@@ -55,6 +64,15 @@
       --color-done-bg: #173021;
       --color-done-fg: #93dba8;
       --color-play: #e0533f;
+      --color-warn-bg: #3a2e0e;
+      --color-warn-fg: #f5d27a;
+      --color-warn-line: #6a5520;
+      --color-error-bg: #3d1714;
+      --color-error-fg: #ffb3a8;
+      --color-error-line: #6e2a22;
+      --color-google-bg: #131314;
+      --color-google-fg: #e3e3e3;
+      --color-google-line: #8e918f;
       --color-prose: #d6d6cf;
       --color-placeholder: #8f8f88;
       --color-dash: #5e5e58;

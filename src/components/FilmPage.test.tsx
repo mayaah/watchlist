@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
+import AsMember from "../test/AsMember";
 import FilmPage from "./FilmPage";
+
+vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn() }));
 
 const cuckoo: Movie = {
   key: "cuckoo",
@@ -57,13 +60,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const open = (path: string, state?: unknown) =>
+const open = (path: string, state?: unknown, options: { visitor?: boolean } = {}) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: path, state }]}>
       <Routes>
         <Route path="/movie/:id" element={<FilmPage />} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: options.visitor ? undefined : AsMember },
   );
 
 describe("Film page", () => {
@@ -76,12 +80,12 @@ describe("Film page", () => {
     expect(screen.getByText(cuckoo.description!)).toBeInTheDocument();
     expect(screen.getByText("Dad recommended it")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/movie/cuckoo/edit");
-    expect(screen.getByRole("link", { name: "Watchlist" })).toHaveAttribute("href", "/movies");
+    expect(screen.getByRole("link", { name: "To watch" })).toHaveAttribute("href", "/movies");
   });
 
   it("goes back to the list it was opened from", () => {
     open("/movie/cuckoo", { from: "/watched?type=tv" });
-    expect(screen.getByRole("link", { name: "Watchlist" })).toHaveAttribute("href", "/watched?type=tv");
+    expect(screen.getByRole("link", { name: "Watched" })).toHaveAttribute("href", "/watched?type=tv");
   });
 
   it("leaves out unknown facts, the description and the trailer", () => {
@@ -136,6 +140,28 @@ describe("Film page", () => {
     await user.click(screen.getByRole("button", { name: "Play trailer" }));
     const frame = screen.getByTitle(`${cuckoo.title} trailer`);
     expect(frame).toHaveAttribute("src", "https://www.youtube.com/embed/abc?autoplay=1");
+  });
+
+  it("shows visitors the same page without any controls", async () => {
+    const user = userEvent.setup();
+    const { unmount } = open("/movie/cuckoo", undefined, { visitor: true });
+    expect(screen.getByText("Dad recommended it")).toBeInTheDocument();
+    expect(screen.getByText("Sam")).toBeInTheDocument();
+    expect(screen.queryByText("Maya")).not.toBeInTheDocument(); // hasn't seen it
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
+      "Sign in to edit",
+      "Play trailer",
+    ]);
+    await user.click(screen.getByRole("button", { name: "Sign in to edit" }));
+    expect(await screen.findByRole("dialog", { name: "Sign in" })).toBeInTheDocument();
+    unmount();
+
+    open("/movie/kane", undefined, { visitor: true });
+    expect(screen.getByText(/Watched · Fri 11 Dec$/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("SEEN BEFORE")).not.toBeInTheDocument();
+    expect(screen.getByText("No notes.")).toBeInTheDocument();
   });
 
   it("says so when the title doesn't exist", () => {

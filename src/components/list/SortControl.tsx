@@ -1,7 +1,7 @@
-import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { useState } from "react";
 import type { MediaType } from "../../types";
 import { LIST_SORTS, type ListSort } from "../../utils/listSort";
+import Sheet from "../ui/Sheet";
 import { CheckIcon, ChevronDownIcon, SortIcon } from "./icons";
 
 interface SortControlProps {
@@ -40,44 +40,37 @@ export default function SortControl({ value, onChange, type }: SortControlProps)
         <ChevronDownIcon />
       </button>
 
-      <Dialog open={open} onClose={close} className="fixed inset-0 z-30 flex flex-col">
-        <button type="button" aria-label="Close sort options" onClick={close} className="min-h-0 flex-1 bg-backdrop" />
-        {/* The backdrop colour continues behind the sheet's rounded corners. */}
-        <div className="min-h-0 overflow-y-auto bg-backdrop">
-          <DialogPanel className="mx-auto flex max-w-[640px] flex-col rounded-t-[20px] bg-surface px-5 pt-2.5 pb-7 text-ink">
-            <div aria-hidden="true" className="mb-3 h-1 w-9 self-center rounded-full bg-line" />
-            <DialogTitle id="sort-title" className="mb-1.5 text-lg font-bold">Sort by</DialogTitle>
-            <div role="radiogroup" aria-labelledby="sort-title" className="flex flex-col">
-              {LIST_SORTS.map((sort) => {
-                const { label, hint } = OPTIONS[sort];
-                const on = sort === value;
-                return (
-                  <button
-                    key={sort}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    data-autofocus={on || undefined}
-                    onClick={() => {
-                      onChange(sort);
-                      close();
-                    }}
-                    className="flex h-[54px] flex-none cursor-pointer items-center justify-between border-b border-divider text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-ink"
-                  >
-                    <span className="flex flex-col gap-0.5">
-                      <span className={`text-base leading-tight ${on ? "font-bold" : "font-medium"}`}>{label}</span>
-                      <span className="font-mono text-[11px] text-muted">
-                        {type === "tv" ? hint.replace("FILM", "SHOW") : hint}
-                      </span>
-                    </span>
-                    {on && <CheckIcon />}
-                  </button>
-                );
-              })}
-            </div>
-          </DialogPanel>
+      <Sheet open={open} onClose={close} label="Sort by" closeLabel="Close sort options">
+        <h2 className="mb-1.5 text-lg font-bold">Sort by</h2>
+        <div role="radiogroup" aria-label="Sort by" className="flex flex-col">
+          {LIST_SORTS.map((sort) => {
+            const { label, hint } = OPTIONS[sort];
+            const on = sort === value;
+            return (
+              <button
+                key={sort}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                data-autofocus={on || undefined}
+                onClick={() => {
+                  onChange(sort);
+                  close();
+                }}
+                className="flex h-[54px] flex-none cursor-pointer items-center justify-between border-b border-divider text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-ink"
+              >
+                <span className="flex flex-col gap-0.5">
+                  <span className={`text-base leading-tight ${on ? "font-bold" : "font-medium"}`}>{label}</span>
+                  <span className="font-mono text-[11px] text-muted">
+                    {type === "tv" ? hint.replace("FILM", "SHOW") : hint}
+                  </span>
+                </span>
+                {on && <CheckIcon />}
+              </button>
+            );
+          })}
         </div>
-      </Dialog>
+      </Sheet>
     </>
   );
 }
