@@ -2,14 +2,8 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
-// TODO: Tighten Firebase Realtime Database security rules.
-// Right now /movies is readable (and likely writable) by anyone with the
-// database URL, no auth required: anyone could read, edit or wipe the list.
-// Plan: add Firebase Auth (e.g. Google sign-in for Maya & Sam) and set rules so
-// only those accounts can write, e.g. ".write": "auth != null && auth.uid in [...]".
-//
-// This config isn't secret: Firebase web config is meant to be public, and
-// access is controlled by the security rules above.
+// This config isn't secret: Firebase web config is meant to be public. Access
+// is controlled by the database's security rules; see database.rules.json.
 const firebaseConfig = {
   apiKey: "AIzaSyBMTrMyMQ3nf5QHMEO3YxEwU-c7bZ_ZKwA",
   authDomain: "watchlist-e6c0d.firebaseapp.com",
