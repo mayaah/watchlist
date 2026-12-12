@@ -8,13 +8,13 @@ import { type MovieUpdate, setRating, updateMovie } from "../services/movies";
 import { type Movie, type Person, PERSON_NAMES } from "../types";
 import { addedAt, addedDay } from "../utils/addedDate";
 import { formatRuntime, formatWatchedDay } from "../utils/format";
+import DateButton from "./film/DateButton";
 import RatingsCard from "./film/RatingsCard";
 import SeenPill from "./film/SeenPill";
 import SeenTag from "./film/SeenTag";
 import TrailerPlayer from "./film/TrailerPlayer";
-import WatchedDate from "./film/WatchedDate";
 import WhereToWatchCard from "./film/WhereToWatchCard";
-import { CheckIcon, ChevronLeftIcon, LockIcon } from "./list/icons";
+import { CheckIcon, ChevronLeftIcon, LockIcon, WatchingIcon } from "./list/icons";
 import SignInButton from "./member/SignInButton";
 import Poster from "./Poster";
 
@@ -133,40 +133,7 @@ function Film({ movie, me }: { movie: Movie; me: Person | null }) {
         </div>
       </div>
 
-      {!canEdit ? (
-        movie.watchedDate !== undefined && (
-          <div className="flex h-[34px] items-center gap-1.5 self-start rounded-full bg-done-bg px-3 text-sm font-bold text-done-fg">
-            <CheckIcon size={18} />
-            Watched · {formatWatchedDay(movie.watchedDate)}
-          </div>
-        )
-      ) : movie.watchedDate === undefined ? (
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => save({ watchedDate: Date.now() })}
-          className="flex h-[54px] cursor-pointer items-center justify-center gap-2.5 rounded-[14px] bg-ink text-base font-bold text-paper disabled:opacity-60"
-        >
-          <CheckIcon />
-          Mark as watched
-        </button>
-      ) : (
-        <div className="flex h-[54px] items-center justify-between rounded-[14px] bg-done-bg pr-1 pl-4 text-done-fg">
-          <span className="flex items-center gap-2 text-[15px] font-bold">
-            <CheckIcon size={18} />
-            Watched ·
-            <WatchedDate value={movie.watchedDate} onChange={(watchedDate) => save({ watchedDate })} />
-          </span>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => save({ watchedDate: null })}
-            className="h-11 cursor-pointer px-3 text-sm font-semibold underline disabled:opacity-60"
-          >
-            Undo
-          </button>
-        </div>
-      )}
+      <Status movie={movie} canEdit={canEdit} saving={saving} onSave={save} />
 
       {(movie.watchedDate !== undefined || movie.samHasSeen || movie.mayaHasSeen) && (
         <RatingsCard
@@ -214,6 +181,108 @@ function Film({ movie, me }: { movie: Movie; me: Person | null }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+interface StatusProps {
+  movie: Movie;
+  canEdit: boolean;
+  saving: boolean;
+  onSave: (changes: MovieUpdate) => void;
+}
+
+const bar = "flex h-[54px] items-center justify-between rounded-[14px] pr-1 pl-4";
+const barLabel = "flex items-center gap-2 text-[15px] font-bold whitespace-nowrap";
+const barAction = "h-11 cursor-pointer px-3 text-sm font-semibold underline disabled:opacity-60";
+const bigButton =
+  "flex h-[54px] cursor-pointer items-center justify-center gap-2 rounded-[14px] text-base font-bold disabled:opacity-60";
+const pill = "flex h-[34px] items-center gap-1.5 self-start rounded-full px-3 text-sm font-bold";
+
+/** To watch, Watching or Watched, with the buttons to move it along (or back). */
+function Status({ movie: { watchingSince, watchedDate }, canEdit, saving, onSave }: StatusProps) {
+  if (watchedDate !== undefined) {
+    if (!canEdit) {
+      return (
+        <div className={`${pill} bg-done-bg text-done-fg`}>
+          <CheckIcon size={18} />
+          Watched · {formatWatchedDay(watchedDate)}
+        </div>
+      );
+    }
+    return (
+      <div className={`${bar} bg-done-bg text-done-fg`}>
+        <span className={barLabel}>
+          <CheckIcon size={18} />
+          Watched ·
+          <DateButton
+            label="Change watched date"
+            value={watchedDate}
+            onChange={(time) => onSave({ watchedDate: time })}
+            pressed="has-active:bg-done-pressed"
+          />
+        </span>
+        {/* Back to Watching if it has a start date, otherwise to To watch. */}
+        <button type="button" disabled={saving} onClick={() => onSave({ watchedDate: null })} className={barAction}>
+          Undo
+        </button>
+      </div>
+    );
+  }
+
+  const markWatched = () => onSave({ watchedDate: Date.now() });
+
+  if (watchingSince !== undefined) {
+    if (!canEdit) {
+      return (
+        <div className={`${pill} bg-watching-bg text-watching-fg`}>
+          <WatchingIcon />
+          Watching · since {formatWatchedDay(watchingSince)}
+        </div>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-2.5">
+        <div className={`${bar} bg-watching-bg text-watching-fg`}>
+          <span className={barLabel}>
+            <WatchingIcon />
+            Watching ·
+            <DateButton
+              label="Change start date"
+              prefix="since"
+              value={watchingSince}
+              onChange={(time) => onSave({ watchingSince: time })}
+              pressed="has-active:bg-watching-line"
+            />
+          </span>
+          <button type="button" disabled={saving} onClick={() => onSave({ watchingSince: null })} className={barAction}>
+            Stop
+          </button>
+        </div>
+        <button type="button" disabled={saving} onClick={markWatched} className={`${bigButton} bg-ink text-paper`}>
+          <CheckIcon size={18} />
+          Mark as watched
+        </button>
+      </div>
+    );
+  }
+
+  if (!canEdit) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        disabled={saving}
+        onClick={() => onSave({ watchingSince: Date.now() })}
+        className={`${bigButton} border border-watching-line bg-watching-bg text-watching-fg`}
+      >
+        <WatchingIcon />
+        Start watching
+      </button>
+      <button type="button" disabled={saving} onClick={markWatched} className={`${bigButton} bg-ink text-paper`}>
+        <CheckIcon size={18} />
+        Watched
+      </button>
     </div>
   );
 }

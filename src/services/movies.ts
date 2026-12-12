@@ -66,6 +66,7 @@ export function toMovie(snapshot: DataSnapshot): Movie {
     samHasSeen: data.samHasSeen === true,
     mayaHasSeen: data.mayaHasSeen === true,
     ratings: toRatings(data.ratings),
+    watchingSince: toNumber(data.watchingSince),
     watchedDate: toNumber(data.watchedDate),
   };
 }

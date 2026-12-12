@@ -66,6 +66,12 @@ export const CheckIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
+export const WatchingIcon = ({ size = 14 }: { size?: number }) => (
+  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M7 4.5v15l13-7.5z" />
+  </svg>
+);
+
 export const CalendarIcon = () => (
   <svg {...svg(15, 2)}>
     <rect x="3.5" y="5" width="17" height="15" rx="2" />

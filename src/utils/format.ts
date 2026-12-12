@@ -9,7 +9,7 @@ export function formatRuntime(minutes: number | undefined): string | undefined {
 }
 
 /**
- * A watched timestamp (milliseconds) as "Fri 11 Dec", or "15 Apr 2023" when it
+ * A watched or started timestamp (milliseconds) as "Fri 11 Dec", or "15 Apr 2023" when it
  * isn't this year.
  */
 export function formatWatchedDay(timestamp: number, now: number = Date.now()): string {

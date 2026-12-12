@@ -158,7 +158,11 @@ Each title is stored under `movies/<key>` in the Realtime Database:
 | `addedBy` | `"sam"` \| `"maya"` | missing on titles from before sign-in |
 | `samHasSeen`, `mayaHasSeen` | boolean | |
 | `ratings/sam`, `ratings/maya` | number | 0.5 to 5, in halves; only that person can change it |
+| `watchingSince` | number | milliseconds since 1970; set by **Start watching**, cleared by **Stop**, kept once watched |
 | `watchedDate` | number | milliseconds since 1970; set by **Mark as watched**; noon of the day if the date was changed |
+
+A title is **watched** if it has a `watchedDate`, otherwise **being watched** if it
+has a `watchingSince`, otherwise **to watch**. There's no separate status field.
 
 The date a title was added isn't a field: it's decoded from the Firebase push
 key (`utils/addedDate.ts`).

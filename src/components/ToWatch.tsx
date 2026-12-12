@@ -3,31 +3,38 @@ import { useLocation, useNavigate } from "react-router";
 import { useGenreNames } from "../hooks/useGenreNames";
 import { useListSort } from "../hooks/useListSort";
 import { useMediaType } from "../hooks/useMediaType";
+import { useMember } from "../hooks/useMember";
+import { useMoves } from "../hooks/useMoves";
 import { useMovies } from "../hooks/useMovies";
 import { useOnOurServices } from "../hooks/useOnOurServices";
 import { useOurServices } from "../hooks/useOurServices";
 import {
   genreIdsIn,
+  isWatching,
   type ListFilter,
   matchesFilter,
   matchesSearch,
   pickRandom,
   toWatchOf,
   watchedOf,
+  watchingOf,
 } from "../utils/listFilters";
 import { isByDateAdded, sortMovies } from "../utils/listSort";
-import { countLabel } from "../utils/watchedGroups";
 import FilmRow from "./list/FilmRow";
 import FilterChips from "./list/FilterChips";
-import { ShuffleIcon } from "./list/icons";
+import { ShuffleIcon, WatchingIcon } from "./list/icons";
 import ListLayout from "./list/ListLayout";
 import OurServicesChip from "./list/OurServicesChip";
 import SearchField from "./list/SearchField";
 import SortControl from "./list/SortControl";
+import WatchingCard from "./list/WatchingCard";
+import Toast from "./ui/Toast";
 
-/** The To watch list (`/`, `/movies`). */
+/** The To watch list (`/`, `/movies`): what's being watched now, then what's up next. */
 export default function ToWatch() {
   const { movies, loading } = useMovies();
+  const { person } = useMember();
+  const { toast, closeToast, markWatched } = useMoves();
   const [type, setType] = useMediaType();
   const genreNames = useGenreNames(type);
   const navigate = useNavigate();
@@ -37,27 +44,30 @@ export default function ToWatch() {
   const [sort, setSort] = useListSort();
 
   const toWatch = useMemo(() => toWatchOf(movies, type), [movies, type]);
+  const upNext = useMemo(() => toWatch.filter((movie) => !isWatching(movie)), [toWatch]);
+  // Films and shows together. Searching narrows these too, but the filters don't.
+  const watching = useMemo(() => watchingOf(movies).filter((movie) => matchesSearch(movie, query)), [movies, query]);
 
   const services = useOurServices();
   const servicesOn = filter?.kind === "onOurServices" && services.picked.size > 0;
-  const onOurs = useOnOurServices(toWatch, services.picked, servicesOn);
+  const onOurs = useOnOurServices(upNext, services.picked, servicesOn);
   // While checking (or if the services were all unticked), keep showing everything.
   const activeFilter = filter?.kind === "onOurServices" && (!servicesOn || onOurs.checking) ? null : filter;
   const shown = useMemo(
     () =>
       sortMovies(
-        toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, activeFilter, onOurs.keys)),
+        upNext.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, activeFilter, onOurs.keys)),
         sort,
       ),
-    [toWatch, query, activeFilter, onOurs.keys, sort],
+    [upNext, query, activeFilter, onOurs.keys, sort],
   );
   const genres = useMemo(
     () =>
-      genreIdsIn(toWatch)
+      genreIdsIn(upNext)
         .filter((id) => genreNames[id])
         .map((id) => ({ id, name: genreNames[id] }))
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [toWatch, genreNames],
+    [upNext, genreNames],
   );
 
   const changeType = (next: typeof type) => {
@@ -65,7 +75,7 @@ export default function ToWatch() {
     setFilter(null); // genre IDs differ between films and TV
   };
 
-  // Random pick from what's on screen, so it respects search and filters.
+  // Random pick from what's on screen under Up next, so it respects search and filters.
   const shuffle = () => {
     const pick = pickRandom(shown);
     if (pick) navigate(`/movie/${pick.key}`, { state: { from: pathname + search } });
@@ -103,24 +113,38 @@ export default function ToWatch() {
         </>
       }
     >
+      {watching.length > 0 && (
+        <section aria-labelledby="watching-now" className="flex flex-col gap-2 pt-3.5 pb-1.5">
+          <h2 id="watching-now" className="flex items-center gap-1.5 font-mono text-xs font-medium tracking-[0.06em] text-watching-fg">
+            <WatchingIcon size={11} />
+            WATCHING NOW · {watching.length}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {watching.map((movie) => (
+              <WatchingCard key={movie.key} movie={movie} onDone={person ? () => markWatched(movie) : undefined} />
+            ))}
+          </ul>
+        </section>
+      )}
       {!loading && (
         <div className="flex items-center justify-between pt-1.5 pb-0.5">
-          <span className="font-mono text-xs text-muted">{countLabel(shown.length, type)}</span>
+          <h2 className="font-mono text-xs font-medium tracking-[0.06em] text-muted">UP NEXT · {shown.length}</h2>
           <SortControl value={sort} onChange={setSort} type={type} />
         </div>
       )}
       {shown.map((movie) => (
         <FilmRow key={movie.key} movie={movie} genreNames={genreNames} showAdded={isByDateAdded(sort)} />
       ))}
-      {!loading && shown.length === 0 && (
+      {!loading && shown.length === 0 && !(query && watching.length > 0) && (
         <p className="my-12 text-center text-[15px] text-muted">
-          {toWatch.length === 0
-            ? `Nothing to watch yet. Add ${type === "tv" ? "a show" : "a film"} with +.`
+          {upNext.length === 0
+            ? `Nothing ${toWatch.length === 0 ? "to watch yet" : "up next"}. Add ${type === "tv" ? "a show" : "a film"} with +.`
             : servicesOn && onOurs.failed
               ? "Couldn't check your services. Check your connection and try again."
               : "Nothing matches that filter."}
         </p>
       )}
+      <Toast message={toast} onClose={closeToast} />
     </ListLayout>
   );
 }

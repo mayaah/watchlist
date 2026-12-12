@@ -3,26 +3,36 @@ import { formatWatchedDay } from "../../utils/format";
 import { fromDateInput, toDateInput } from "../../utils/dateInput";
 import { CalendarIcon } from "../list/icons";
 
-interface WatchedDateProps {
+interface DateButtonProps {
+  /** Accessible name, e.g. "Change watched date". */
+  label: string;
   value: number;
   onChange: (time: number) => void;
+  /** Text before the date, e.g. "since". */
+  prefix?: string;
+  /** Background while pressed. */
+  pressed: string;
 }
 
 /**
- * The date in the Watched bar; tapping it opens the device's date picker.
+ * The date in the Watched and Watching bars; tapping it opens the device's date picker.
  * The real date input lies invisibly on top, so a tap goes straight to it
  * (opening the picker from a separate button is unreliable on iPhones).
  */
-export default function WatchedDate({ value, onChange }: WatchedDateProps) {
+export default function DateButton({ label, value, onChange, prefix, pressed }: DateButtonProps) {
   const [today] = useState(() => toDateInput(Date.now()));
 
   return (
-    <span className="relative -ml-0.5 flex h-11 items-center gap-[5px] rounded-lg px-1.5 has-focus-visible:outline-2 has-focus-visible:outline-current has-active:bg-done-pressed">
-      <span className="underline decoration-dotted decoration-2 underline-offset-4">{formatWatchedDay(value)}</span>
+    <span className={`relative -ml-0.5 flex h-11 items-center gap-[5px] rounded-lg px-1.5 whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-current ${pressed}`}>
+      <span className="underline decoration-dotted decoration-2 underline-offset-4">
+        {/* No room for it next to Stop on the narrowest phones. */}
+        {prefix && <span className="max-[374px]:hidden">{prefix} </span>}
+        {formatWatchedDay(value)}
+      </span>
       <CalendarIcon />
       <input
         type="date"
-        aria-label="Change watched date"
+        aria-label={label}
         min="1900-01-01"
         max={today}
         defaultValue={toDateInput(value)}

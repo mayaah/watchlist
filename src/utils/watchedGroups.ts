@@ -34,7 +34,7 @@ export function dayAndWeekday(time: number): { day: string; weekday: string } {
 }
 
 /** "1 FILM", "5 FILMS", "2 SHOWS". */
-export const countLabel = (n: number, type: MediaType) =>
+const countLabel = (n: number, type: MediaType) =>
   `${n} ${type === "tv" ? "SHOW" : "FILM"}${n === 1 ? "" : "S"}`;
 
 /**
