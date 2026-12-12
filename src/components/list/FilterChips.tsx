@@ -1,5 +1,6 @@
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import type { ListFilter } from "../../utils/listFilters";
+import { popup, popupItem, popupMessage } from "../ui/popupStyles";
 
 interface FilterChipsProps {
   value: ListFilter | null;
@@ -44,15 +45,15 @@ export default function FilterChips({ value, onChange, genres }: FilterChipsProp
           <MenuButton className={chip(false)}>Genre ▾</MenuButton>
           <MenuItems
             anchor={{ to: "bottom end", gap: 6, padding: 12 }}
-            className="z-20 max-h-72 min-w-44 overflow-y-auto rounded-xl border border-line bg-surface py-1 font-ui text-ink shadow-[0_4px_16px_rgba(20,20,20,0.12)] outline-none"
+            className={`z-20 min-w-44 ${popup}`}
           >
-            {genres.length === 0 && <div className="px-4 py-3 text-sm text-muted">No genres</div>}
+            {genres.length === 0 && <div className={popupMessage}>No genres</div>}
             {genres.map((genre) => (
               <MenuItem key={genre.id}>
                 <button
                   type="button"
                   onClick={() => onChange({ kind: "genre", genreId: genre.id })}
-                  className="flex h-11 w-full items-center px-4 text-left text-[15px] data-focus:bg-paper"
+                  className={popupItem}
                 >
                   {genre.name}
                 </button>

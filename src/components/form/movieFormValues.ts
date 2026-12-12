@@ -1,5 +1,6 @@
 import type { MovieUpdate } from "../../services/movies";
 import type { MediaType, Movie, MovieInput } from "../../types";
+import { toEmbedUrl } from "../../utils/youtube";
 
 /** What the form edits: every text input is a string, so "" means empty. */
 export interface MovieFormValues {
@@ -17,9 +18,10 @@ export interface MovieFormValues {
   notes: string;
 }
 
-export function toFormValues(movie?: Movie): MovieFormValues {
+/** Values for editing a title, or a blank form of the given type. */
+export function toFormValues(movie?: Movie, type: MediaType = "movie"): MovieFormValues {
   return {
-    type: movie?.type ?? "movie",
+    type: movie?.type ?? type,
     title: movie?.title ?? "",
     year: movie?.year ?? "",
     description: movie?.description ?? "",
@@ -54,7 +56,7 @@ export function toMovieWrite(values: MovieFormValues): MovieUpdate & Pick<MovieI
     samHasSeen: values.samHasSeen,
     mayaHasSeen: values.mayaHasSeen,
     fullPosterUrl: textOrNull(values.fullPosterUrl),
-    trailerUrl: textOrNull(values.trailerUrl),
+    trailerUrl: textOrNull(toEmbedUrl(values.trailerUrl)),
     notes: textOrNull(values.notes),
   };
 }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Movie } from "../types";
 
 interface PosterProps {
@@ -12,14 +13,17 @@ interface PosterProps {
   alt?: string;
 }
 
-/** A poster image (cropped to 2:3), or a tile with the title when there's none. */
+/** A poster image (cropped to 2:3), or a tile with the title when there's none or it won't load. */
 export default function Poster({ movie, className, placeholderText = "text-[9px] p-1.5", rounded = "rounded-md", alt = "" }: PosterProps) {
-  if (movie.fullPosterUrl) {
+  const [failedUrl, setFailedUrl] = useState<string>();
+
+  if (movie.fullPosterUrl && movie.fullPosterUrl !== failedUrl) {
     return (
       <img
         src={movie.fullPosterUrl}
         alt={alt}
         loading="lazy"
+        onError={() => setFailedUrl(movie.fullPosterUrl)}
         className={`flex-none bg-track object-cover ${rounded} ${className}`}
       />
     );

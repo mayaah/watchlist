@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toEmbedUrl } from "../../utils/youtube";
 import { PlayIcon } from "../list/icons";
 
 /** A trailer that only loads YouTube once you press play. */
@@ -6,10 +7,11 @@ export default function TrailerPlayer({ url, title }: { url: string; title: stri
   const [playing, setPlaying] = useState(false);
 
   if (playing) {
+    const src = toEmbedUrl(url);
     return (
       <iframe
         className="aspect-video w-full rounded-[14px] bg-[#1e1e1c]"
-        src={url + (url.includes("?") ? "&" : "?") + "autoplay=1"}
+        src={src + (src.includes("?") ? "&" : "?") + "autoplay=1"}
         title={title}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen

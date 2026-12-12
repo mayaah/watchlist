@@ -21,15 +21,13 @@ export default function FilmPage() {
   }, [id]);
 
   return (
-    <div className="min-h-dvh bg-paper font-ui text-ink">
-      <div className="mx-auto max-w-[640px]">
-        <TopBar editTo={movie ? `/movie/${movie.key}/edit` : undefined} />
-        {movie ? (
-          <Film key={movie.key} movie={movie} />
-        ) : (
-          !loading && <p className="px-5 py-12 text-center text-[15px] text-muted">This title isn't on the watchlist (anymore).</p>
-        )}
-      </div>
+    <div className="mx-auto max-w-[640px]">
+      <TopBar editTo={movie ? `/movie/${movie.key}/edit` : undefined} />
+      {movie ? (
+        <Film key={movie.key} movie={movie} />
+      ) : (
+        !loading && <p className="px-5 py-12 text-center text-[15px] text-muted">This title isn't on the watchlist (anymore).</p>
+      )}
     </div>
   );
 }

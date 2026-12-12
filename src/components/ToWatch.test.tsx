@@ -84,7 +84,7 @@ describe("To watch", () => {
     expect(screen.getByRole("link", { name: "To watch 1" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Watched 0" })).toHaveAttribute("href", "/watched?type=tv");
     expect(screen.getByTestId("where")).toHaveTextContent("/movies?type=tv");
-    expect(screen.getByRole("link", { name: "Add a TV show" })).toHaveAttribute("href", "/add");
+    expect(screen.getByRole("link", { name: "Add a TV show" })).toHaveAttribute("href", "/add?type=tv");
   });
 
   it("searches titles", async () => {

@@ -78,7 +78,7 @@ describe("App", () => {
       </MemoryRouter>,
     );
 
-    const search = screen.getByPlaceholderText("Search for a movie");
+    const search = screen.getByPlaceholderText("Search for a film");
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: "alien" } });
     expect(await screen.findByText("Alien (1979)")).toBeInTheDocument();

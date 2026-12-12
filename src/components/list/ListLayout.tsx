@@ -28,50 +28,48 @@ const tabLink = (on: boolean) =>
  * tabs) above a scrolling list. One centred column on wide screens.
  */
 export default function ListLayout({ tab, type, onTypeChange, counts, controls, children }: ListLayoutProps) {
-  const { search } = useLocation(); // keep ?type=tv when switching tabs
+  const { search } = useLocation(); // keep ?type=tv when switching tabs or adding
 
   return (
-    <div className="bg-paper font-ui text-ink">
-      <div className="mx-auto flex h-dvh max-w-[640px] flex-col">
-        <header className="flex flex-none flex-col gap-3.5 border-b border-line px-5 pt-[18px] pb-3">
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="m-0 font-mono text-xs tracking-[0.04em] text-muted">SAM &amp; MAYA</p>
-              <h1 className="m-0 text-[34px] leading-[1.05] font-bold tracking-[-0.03em]">Watchlist</h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <div role="group" aria-label="Films or TV" className="flex h-10 overflow-hidden rounded-full border border-line bg-surface">
-                <button type="button" aria-pressed={type === "movie"} onClick={() => onTypeChange("movie")} className={typeButton(type === "movie")}>
-                  Films
-                </button>
-                <button type="button" aria-pressed={type === "tv"} onClick={() => onTypeChange("tv")} className={typeButton(type === "tv")}>
-                  TV
-                </button>
-              </div>
-              <Link
-                to="/add"
-                aria-label={type === "tv" ? "Add a TV show" : "Add a film"}
-                className="flex size-12 items-center justify-center rounded-full bg-ink text-paper"
-              >
-                <PlusIcon />
-              </Link>
-            </div>
+    <div className="mx-auto flex h-dvh max-w-[640px] flex-col">
+      <header className="flex flex-none flex-col gap-3.5 border-b border-line px-5 pt-[18px] pb-3">
+        <div className="flex items-end justify-between">
+          <div>
+            <p className="m-0 font-mono text-xs tracking-[0.04em] text-muted">SAM &amp; MAYA</p>
+            <h1 className="m-0 text-[34px] leading-[1.05] font-bold tracking-[-0.03em]">Watchlist</h1>
           </div>
-
-          <nav aria-label="List" className="grid grid-cols-2 gap-1 rounded-[14px] bg-track p-1">
-            <Link to={{ pathname: "/movies", search }} aria-current={tab === "toWatch" ? "page" : undefined} className={tabLink(tab === "toWatch")}>
-              To watch <span className="font-mono text-[13px] font-normal text-muted">{counts.toWatch}</span>
+          <div className="flex items-center gap-2">
+            <div role="group" aria-label="Films or TV" className="flex h-10 overflow-hidden rounded-full border border-line bg-surface">
+              <button type="button" aria-pressed={type === "movie"} onClick={() => onTypeChange("movie")} className={typeButton(type === "movie")}>
+                Films
+              </button>
+              <button type="button" aria-pressed={type === "tv"} onClick={() => onTypeChange("tv")} className={typeButton(type === "tv")}>
+                TV
+              </button>
+            </div>
+            <Link
+              to={{ pathname: "/add", search }}
+              aria-label={type === "tv" ? "Add a TV show" : "Add a film"}
+              className="flex size-12 items-center justify-center rounded-full bg-ink text-paper"
+            >
+              <PlusIcon />
             </Link>
-            <Link to={{ pathname: "/watched", search }} aria-current={tab === "watched" ? "page" : undefined} className={tabLink(tab === "watched")}>
-              Watched <span className="font-mono text-[13px] font-normal text-muted">{counts.watched}</span>
-            </Link>
-          </nav>
+          </div>
+        </div>
 
-          {controls}
-        </header>
+        <nav aria-label="List" className="grid grid-cols-2 gap-1 rounded-[14px] bg-track p-1">
+          <Link to={{ pathname: "/movies", search }} aria-current={tab === "toWatch" ? "page" : undefined} className={tabLink(tab === "toWatch")}>
+            To watch <span className="font-mono text-[13px] font-normal text-muted">{counts.toWatch}</span>
+          </Link>
+          <Link to={{ pathname: "/watched", search }} aria-current={tab === "watched" ? "page" : undefined} className={tabLink(tab === "watched")}>
+            Watched <span className="font-mono text-[13px] font-normal text-muted">{counts.watched}</span>
+          </Link>
+        </nav>
 
-        <main className="scrollbar-none flex-1 overflow-y-auto px-5 pb-6">{children}</main>
-      </div>
+        {controls}
+      </header>
+
+      <main className="scrollbar-none flex-1 overflow-y-auto px-5 pb-6">{children}</main>
     </div>
   );
 }

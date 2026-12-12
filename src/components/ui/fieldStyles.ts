@@ -1,4 +1,6 @@
-/** Shared look for text inputs and textareas (same as the old Bootstrap fields). */
+/**
+ * Shared look for text fields. The text is 16px (the mockup says 15) because
+ * iPhones zoom the whole page when you tap into anything smaller.
+ */
 export const fieldClass =
-  "block w-full rounded-md border border-[#ced4da] bg-white bg-clip-padding px-3 py-1.5 text-base leading-normal text-[#212529] " +
-  "placeholder:text-[#6c757d] focus:border-[#86b7fe] focus:outline-none focus:ring-4 focus:ring-[#0d6efd]/25";
+  "block w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink outline-none placeholder:text-[#6e6e68] focus:border-ink";
