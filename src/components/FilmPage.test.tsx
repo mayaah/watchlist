@@ -6,6 +6,7 @@ import { setRating, updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import AsMember from "../test/AsMember";
+import { pickServices } from "../test/fakeServices";
 import FilmPage from "./FilmPage";
 
 vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn() }));
@@ -47,7 +48,7 @@ const replies: Record<string, unknown> = {
   "/3/genre/movie/list": { genres: [{ id: 18, name: "Drama" }, { id: 35, name: "Comedy" }] },
   "/3/search/movie": { results: [{ id: 510, title: "One Flew Over the Cuckoo's Nest", release_date: "1975-11-19" }] },
   "/3/movie/510/watch/providers": {
-    results: { GB: { link: "https://www.themoviedb.org/movie/510/watch", flatrate: [{ provider_id: 11, provider_name: "MUBI" }], buy: [{ provider_id: 2, provider_name: "Sky Store" }] } },
+    results: { GB: { link: "https://www.themoviedb.org/movie/510/watch", free: [{ provider_id: 73, provider_name: "Tubi TV" }], flatrate: [{ provider_id: 11, provider_name: "MUBI" }], buy: [{ provider_id: 2, provider_name: "Sky Store" }] } },
   },
   "/3/movie/348/watch/providers": { results: {} },
   "/3/configuration/languages": [{ iso_639_1: "en", english_name: "English" }],
@@ -193,7 +194,10 @@ describe("Film page", () => {
     const card = within(screen.getByRole("region", { name: "Where to watch" }));
     expect(card.getByRole("status", { name: "Loading streaming services" })).toBeInTheDocument();
     const rows = await card.findAllByRole("listitem");
-    expect(rows.map((row) => row.textContent)).toEqual(["MMUBISubscription", "£BuySky Store"]);
+    expect(rows.map((row) => row.textContent)).toEqual(["TTubi TVFree", "MMUBISubscription", "£BuySky Store"]);
+
+    pickServices(11); // ours go first
+    expect(card.getAllByRole("listitem").map((row) => row.textContent)).toEqual(["MMUBISubscriptionOurs", "TTubi TVFree", "£BuySky Store"]);
     expect(card.getByRole("link", { name: "See all options" })).toHaveAttribute("href", "https://www.themoviedb.org/movie/510/watch");
     expect(card.getByText("JustWatch")).toBeInTheDocument();
     expect(updateMovie).not.toHaveBeenCalled();

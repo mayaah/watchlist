@@ -2,6 +2,7 @@ import type { MediaType, Movie } from "../types";
 
 /** The filter chips on the To watch list; only one can be active. */
 export type ListFilter =
+  | { kind: "onOurServices" }
   | { kind: "underTwoHours" }
   | { kind: "newToBoth" }
   | { kind: "samNotSeen" }
@@ -27,9 +28,12 @@ export function matchesSearch(movie: Movie, query: string): boolean {
   return q === "" || fold(movie.title).includes(q);
 }
 
-export function matchesFilter(movie: Movie, filter: ListFilter | null): boolean {
+/** `onOurServices`: the keys of the titles that are; see `useOnOurServices`. */
+export function matchesFilter(movie: Movie, filter: ListFilter | null, onOurServices?: ReadonlySet<string>): boolean {
   if (!filter) return true;
   switch (filter.kind) {
+    case "onOurServices":
+      return onOurServices?.has(movie.key) ?? false;
     case "underTwoHours":
       // For TV, the runtime is one episode.
       return movie.runtime !== undefined && movie.runtime < 120;

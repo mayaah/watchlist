@@ -1,13 +1,19 @@
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { useOurServices } from "../../hooks/useOurServices";
 import { useWhereToWatch } from "../../hooks/useWhereToWatch";
-import { getPosterUrl } from "../../services/tmdb";
 import type { Movie } from "../../types";
-import type { WatchOffer } from "../../utils/watchOffers";
+import { isOnOurs } from "../../utils/services";
+import { CheckIcon } from "../list/icons";
+import JustWatchCredit from "../ui/JustWatchCredit";
+import ServiceLogo from "../ui/ServiceLogo";
 
-/** The UK services that have a title. Hidden when it can't be looked up. */
+/** The UK services that have a title, ours first. Hidden when it can't be looked up. */
 export default function WhereToWatchCard({ movie }: { movie: Movie }) {
   const where = useWhereToWatch(movie);
+  const { picked } = useOurServices();
   if (where === null) return null;
+  const offers = where === "loading" ? [] : where.offers.map((offer) => ({ ...offer, ours: isOnOurs(offer, picked) }));
+  offers.sort((a, b) => Number(b.ours) - Number(a.ours)); // keeps the order within each group
 
   return (
     <section aria-labelledby="where-to-watch" className="flex flex-col gap-2 rounded-[14px] border border-line bg-surface px-4 py-3.5">
@@ -32,9 +38,9 @@ export default function WhereToWatchCard({ movie }: { movie: Movie }) {
         </div>
       ) : (
         <ul className="divide-y divide-divider">
-          {where.offers.map((offer) => (
+          {offers.map((offer) => (
             <li key={offer.id}>
-              <Row logo={<Logo offer={offer} />}>
+              <Row logo={<ServiceLogo name={offer.name} logoPath={offer.logoPath} />} tag={offer.ours && <OursTag />}>
                 <span className="text-[15px] font-semibold">{offer.name}</span>
                 <span className="text-[13px] text-muted">{offer.label}</span>
               </Row>
@@ -52,10 +58,7 @@ export default function WhereToWatchCard({ movie }: { movie: Movie }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted">
-        <span className="flex min-h-7 items-center gap-1.5">
-          Streaming data from
-          <span className="rounded bg-ink px-1.5 py-0.5 text-[11px] font-bold text-paper">JustWatch</span>
-        </span>
+        <JustWatchCredit />
         {where !== "loading" && where.link && (
           <a href={where.link} target="_blank" rel="noreferrer" className="-my-2 flex h-11 items-center text-[13px] font-semibold text-ink underline">
             See all options
@@ -72,34 +75,21 @@ function shortList(names: string[]): string {
   return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
 }
 
-function Row({ logo, children }: { logo: ReactNode; children: ReactNode }) {
+function OursTag() {
   return (
-    <div className="flex min-h-14 items-center gap-3">
-      {logo}
-      <span className="flex min-w-0 flex-1 flex-col gap-px">{children}</span>
-    </div>
+    <span className="flex h-[22px] flex-none items-center gap-[3px] rounded-full bg-ink px-2 text-[11px] font-semibold text-paper">
+      <CheckIcon size={11} />
+      Ours
+    </span>
   );
 }
 
-/** The service's icon, or its first letter until (or unless) that loads. */
-function Logo({ offer }: { offer: WatchOffer }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    let stale = false;
-    getPosterUrl(offer.logoPath, "w154")
-      .then((loaded) => !stale && setUrl(loaded))
-      .catch(console.error);
-    return () => {
-      stale = true;
-    };
-  }, [offer.logoPath]);
-
+function Row({ logo, tag, children }: { logo: ReactNode; tag?: ReactNode; children: ReactNode }) {
   return (
-    <span aria-hidden="true" className="relative flex size-10 flex-none items-center justify-center overflow-hidden rounded-[10px] bg-track text-[15px] font-bold">
-      {offer.name[0]}
-      {url && <img src={url} alt="" className="absolute inset-0 size-full object-cover" onError={() => setUrl(undefined)} />}
-      {/* Keeps dark logos visible in dark mode. */}
-      <span className="absolute inset-0 hidden rounded-[10px] border border-outline dark:block" />
-    </span>
+    <div className="flex min-h-14 items-center gap-3 py-2">
+      {logo}
+      <span className="flex min-w-0 flex-1 flex-col gap-px leading-snug">{children}</span>
+      {tag}
+    </div>
   );
 }

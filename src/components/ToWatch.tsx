@@ -4,6 +4,8 @@ import { useGenreNames } from "../hooks/useGenreNames";
 import { useListSort } from "../hooks/useListSort";
 import { useMediaType } from "../hooks/useMediaType";
 import { useMovies } from "../hooks/useMovies";
+import { useOnOurServices } from "../hooks/useOnOurServices";
+import { useOurServices } from "../hooks/useOurServices";
 import {
   genreIdsIn,
   type ListFilter,
@@ -19,6 +21,7 @@ import FilmRow from "./list/FilmRow";
 import FilterChips from "./list/FilterChips";
 import { ShuffleIcon } from "./list/icons";
 import ListLayout from "./list/ListLayout";
+import OurServicesChip from "./list/OurServicesChip";
 import SearchField from "./list/SearchField";
 import SortControl from "./list/SortControl";
 
@@ -34,13 +37,19 @@ export default function ToWatch() {
   const [sort, setSort] = useListSort();
 
   const toWatch = useMemo(() => toWatchOf(movies, type), [movies, type]);
+
+  const services = useOurServices();
+  const servicesOn = filter?.kind === "onOurServices" && services.picked.size > 0;
+  const onOurs = useOnOurServices(toWatch, services.picked, servicesOn);
+  // While checking (or if the services were all unticked), keep showing everything.
+  const activeFilter = filter?.kind === "onOurServices" && (!servicesOn || onOurs.checking) ? null : filter;
   const shown = useMemo(
     () =>
       sortMovies(
-        toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, filter)),
+        toWatch.filter((movie) => matchesSearch(movie, query) && matchesFilter(movie, activeFilter, onOurs.keys)),
         sort,
       ),
-    [toWatch, query, filter, sort],
+    [toWatch, query, activeFilter, onOurs.keys, sort],
   );
   const genres = useMemo(
     () =>
@@ -83,7 +92,14 @@ export default function ToWatch() {
               <ShuffleIcon />
             </button>
           </div>
-          <FilterChips value={filter} onChange={setFilter} genres={genres} />
+          <FilterChips value={filter} onChange={setFilter} genres={genres}>
+            <OurServicesChip
+              status={services.loading ? "loading" : services.picked.size === 0 ? "notSetUp" : onOurs.checking ? "checking" : "ready"}
+              on={servicesOn}
+              count={onOurs.keys.size}
+              onToggle={() => setFilter(servicesOn ? null : { kind: "onOurServices" })}
+            />
+          </FilterChips>
         </>
       }
     >
@@ -100,7 +116,9 @@ export default function ToWatch() {
         <p className="my-12 text-center text-[15px] text-muted">
           {toWatch.length === 0
             ? `Nothing to watch yet. Add ${type === "tv" ? "a show" : "a film"} with +.`
-            : "Nothing matches that filter."}
+            : servicesOn && onOurs.failed
+              ? "Couldn't check your services. Check your connection and try again."
+              : "Nothing matches that filter."}
         </p>
       )}
     </ListLayout>

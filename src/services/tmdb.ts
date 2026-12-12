@@ -1,7 +1,7 @@
 import { TMDB_API_BASE, TMDB_API_KEY } from "../config";
-import type { MediaType } from "../types";
+import type { MediaType, Movie } from "../types";
 import { fold } from "../utils/listFilters";
-import { type PaidOffers, type RawOffers, toPaidOffers, toWatchOffers, type WatchOffer } from "../utils/watchOffers";
+import { type PaidOffers, type RawOffers, type RawProvider, toPaidOffers, toWatchOffers, type WatchOffer } from "../utils/watchOffers";
 
 /** A movie or TV search result, with TMDB's movie/TV field names unified. */
 export interface TmdbSearchResult {
@@ -151,6 +151,28 @@ export function getWhereToWatch(type: MediaType, id: number): Promise<WhereToWat
     const data = await tmdbFetch<{ results?: Record<string, RawOffers & { link?: string }> }>(`/${type}/${id}/watch/providers`);
     const uk = data.results?.GB ?? {};
     return { offers: toWatchOffers(uk), paid: toPaidOffers(uk), link: uk.link };
+  });
+}
+
+/**
+ * Where to watch a title on our list, or null if it isn't found on TMDB.
+ * Titles from before IDs were saved are looked up by title and year.
+ */
+export async function lookUpWhereToWatch({
+  type,
+  title,
+  year,
+  tmdbId,
+}: Pick<Movie, "type" | "title" | "year" | "tmdbId">): Promise<WhereToWatch | null> {
+  const id = tmdbId ?? (await findTitleId(type, title, year));
+  return id === undefined ? null : getWhereToWatch(type, id);
+}
+
+/** UK streaming services: provider ID -> logo path. */
+export function getServiceLogos(): Promise<Record<number, string | null>> {
+  return cached("serviceLogos", async () => {
+    const data = await tmdbFetch<{ results?: RawProvider[] }>("/watch/providers/movie", { watch_region: "GB" });
+    return Object.fromEntries((data.results ?? []).map((p) => [p.provider_id, p.logo_path ?? null]));
   });
 }
 

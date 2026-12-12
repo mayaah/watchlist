@@ -73,6 +73,19 @@ export const CalendarIcon = () => (
   </svg>
 );
 
+export const TvIcon = () => (
+  <svg {...svg(15, 2)}>
+    <rect x="3" y="5" width="18" height="12" rx="2" />
+    <path d="M8 21h8" />
+  </svg>
+);
+
+export const SpinnerIcon = () => (
+  <svg {...svg(14, 2.5)} className="animate-spin motion-reduce:animate-none">
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </svg>
+);
+
 export const LockIcon = () => (
   <svg {...svg(16, 2)}>
     <rect x="5" y="11" width="14" height="9" rx="2" />
