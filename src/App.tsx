@@ -2,15 +2,16 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faList, faPlus, faRandom } from "@fortawesome/free-solid-svg-icons";
 import { Link, Outlet, Route, Routes, useNavigate } from "react-router";
 import AddMovie from "./components/AddMovie";
-import Movie from "./components/Movie";
+import EditFilm from "./components/EditFilm";
+import FilmPage from "./components/FilmPage";
 import ToWatch from "./components/ToWatch";
 import Watched from "./components/Watched";
 import { useMovies } from "./hooks/useMovies";
 import { pickRandomUnwatched } from "./utils/pickRandomUnwatched";
 
 /**
- * The pre-redesign look (gradient, icon nav), kept for the film and Add/Edit
- * pages until they're redesigned too.
+ * The pre-redesign look (gradient, icon nav), kept for the Add/Edit form until
+ * it's redesigned too.
  */
 function LegacyLayout() {
   const { movies } = useMovies();
@@ -66,9 +67,10 @@ function App() {
       <Route path="/" element={<ToWatch />} />
       <Route path="/movies" element={<ToWatch />} />
       <Route path="/watched" element={<Watched />} />
+      <Route path="/movie/:id" element={<FilmPage />} />
       <Route element={<LegacyLayout />}>
         <Route path="/add" element={<AddMovie />} />
-        <Route path="/movie/:id" element={<Movie />} />
+        <Route path="/movie/:id/edit" element={<EditFilm />} />
       </Route>
     </Routes>
   );

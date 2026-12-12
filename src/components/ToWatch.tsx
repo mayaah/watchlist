@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useGenreNames } from "../hooks/useGenreNames";
 import { useMediaType } from "../hooks/useMediaType";
 import { useMovies } from "../hooks/useMovies";
@@ -24,6 +24,7 @@ export default function ToWatch() {
   const [type, setType] = useMediaType();
   const genreNames = useGenreNames(type);
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ListFilter | null>(null);
 
@@ -49,7 +50,7 @@ export default function ToWatch() {
   // Random pick from what's on screen, so it respects search and filters.
   const shuffle = () => {
     const pick = pickRandom(shown);
-    if (pick) navigate(`/movie/${pick.key}`);
+    if (pick) navigate(`/movie/${pick.key}`, { state: { from: pathname + search } });
   };
 
   return (

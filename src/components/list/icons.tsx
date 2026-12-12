@@ -47,3 +47,21 @@ export const SortIcon = () => (
     <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
   </svg>
 );
+
+export const ChevronLeftIcon = () => (
+  <svg {...svg(22, 2)}>
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+);
+
+export const CheckIcon = ({ size = 20 }: { size?: number }) => (
+  <svg {...svg(size, 2.5)}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+
+export const PlayIcon = () => (
+  <svg aria-hidden="true" width={24} height={24} viewBox="0 0 24 24" fill="#fff">
+    <path d="M8 5v14l11-7z" />
+  </svg>
+);

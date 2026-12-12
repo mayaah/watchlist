@@ -10,7 +10,7 @@ export default function WatchedRow({ movie }: { movie: Movie }) {
   const when = movie.watchedDate === undefined ? undefined : dayAndWeekday(movie.watchedDate);
   return (
     <RowLink movie={movie} className="py-2.5">
-      <Poster movie={movie} className="h-[72px] w-12" placeholderText="text-[8px]" />
+      <Poster movie={movie} className="h-[72px] w-12" placeholderText="text-[8px] p-1" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="text-base leading-[1.2] font-bold tracking-[-0.01em]">{movie.title}</div>
         {meta && <div className="font-mono text-xs text-muted">{meta}</div>}

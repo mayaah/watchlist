@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { Movie } from "../../types";
 import Poster from "../Poster";
 import { ChevronRightIcon } from "./icons";
@@ -12,9 +12,11 @@ interface FilmRowProps {
 }
 
 export function RowLink({ movie, children, className = "py-3" }: { movie: Movie; children: ReactNode; className?: string }) {
+  const { pathname, search } = useLocation();
   return (
     <Link
       to={`/movie/${movie.key}`}
+      state={{ from: pathname + search }} // so "‹ Watchlist" returns to this list
       className={`flex items-center gap-3.5 border-b border-divider outline-offset-2 focus-visible:outline-2 focus-visible:outline-ink ${className}`}
     >
       {children}
