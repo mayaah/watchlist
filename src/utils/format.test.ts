@@ -23,8 +23,8 @@ describe("formatWatchedDay", () => {
     expect(formatWatchedDay(new Date(2026, 11, 11, 20).getTime(), now)).toBe("Fri 11 Dec");
   });
 
-  it("adds the year when it isn't this year, with three-letter months", () => {
-    expect(formatWatchedDay(new Date(2023, 3, 15, 20).getTime(), now)).toBe("Sat 15 Apr 2023");
+  it("shows the year instead of the weekday when it isn't this year, with three-letter months", () => {
+    expect(formatWatchedDay(new Date(2023, 3, 15, 20).getTime(), now)).toBe("15 Apr 2023");
     expect(formatWatchedDay(new Date(2026, 8, 28, 20).getTime(), now)).toBe("Mon 28 Sep");
   });
 });

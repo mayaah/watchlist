@@ -4,6 +4,7 @@ import { PERSON_NAMES, type Person } from "../../types";
 import { ChevronDownIcon } from "../list/icons";
 import Sheet from "../ui/Sheet";
 import PersonBadge from "./PersonBadge";
+import ServicesLink from "./ServicesLink";
 
 /** The line above the Watchlist title when signed in; opens the account sheet. */
 export default function AccountButton({ person }: { person: Person }) {
@@ -35,6 +36,7 @@ export default function AccountButton({ person }: { person: Person }) {
             </div>
           </div>
           <div className="h-px bg-divider" />
+          <ServicesLink />
           <button
             type="button"
             onClick={() => signOut().catch(console.error)}

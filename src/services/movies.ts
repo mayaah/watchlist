@@ -9,7 +9,7 @@ import {
   update as updateRef,
 } from "firebase/database";
 import { database } from "../firebase";
-import { MEDIA_TYPES, type MediaType, type Movie, type MovieInput } from "../types";
+import { isPerson, MEDIA_TYPES, type MediaType, type Movie, type MovieInput, PEOPLE, type Person, type Ratings } from "../types";
 
 const moviesRef = ref(database, "movies");
 
@@ -25,6 +25,16 @@ function toNumber(value: unknown): number | undefined {
 
 function toText(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+function toRatings(value: unknown): Ratings | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const ratings: Ratings = {};
+  for (const person of PEOPLE) {
+    const stars = toNumber((value as Record<string, unknown>)[person]);
+    if (stars !== undefined) ratings[person] = stars;
+  }
+  return ratings;
 }
 
 /**
@@ -43,6 +53,7 @@ export function toMovie(snapshot: DataSnapshot): Movie {
     key: snapshot.key ?? "",
     type,
     title: toText(data.title) ?? "",
+    tmdbId: toNumber(data.tmdbId),
     description: toText(data.description),
     genres,
     language: toText(data.language),
@@ -51,8 +62,10 @@ export function toMovie(snapshot: DataSnapshot): Movie {
     fullPosterUrl: toText(data.fullPosterUrl),
     trailerUrl: toText(data.trailerUrl),
     notes: toText(data.notes),
+    addedBy: isPerson(data.addedBy) ? data.addedBy : undefined,
     samHasSeen: data.samHasSeen === true,
     mayaHasSeen: data.mayaHasSeen === true,
+    ratings: toRatings(data.ratings),
     watchedDate: toNumber(data.watchedDate),
   };
 }
@@ -105,10 +118,18 @@ export async function createMovie(data: MovieInput): Promise<string> {
  * Fields to change on a title. `null` removes a field (e.g. a runtime that was
  * cleared in the form); `undefined` / missing leaves it unchanged.
  */
-export type MovieUpdate = { [K in keyof MovieInput]?: MovieInput[K] | null };
+export type MovieUpdate = { [K in keyof Omit<MovieInput, "ratings">]?: MovieInput[K] | null };
 
 export function updateMovie(key: string, data: MovieUpdate): Promise<void> {
   return updateRef(child(moviesRef, key), withoutUndefined(data));
+}
+
+/**
+ * Set one person's rating, or clear it with `null`. Writes only their own
+ * value, so it can't overwrite the other rating.
+ */
+export function setRating(key: string, person: Person, stars: number | null): Promise<void> {
+  return updateRef(child(moviesRef, key), { [`ratings/${person}`]: stars });
 }
 
 export function removeMovie(key: string): Promise<void> {

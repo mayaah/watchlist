@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearTmdbCache,
+  findTitleId,
   getGenres,
   getPosterUrl,
   getRuntime,
   getTrailerUrl,
+  getWhereToWatch,
   searchTitles,
 } from "./tmdb";
 
@@ -102,5 +104,36 @@ describe("caching", () => {
     stubTmdb(() => ({ images: { secure_base_url: "https://image.tmdb.org/t/p/" } }));
     expect(await getPosterUrl("/p.jpg")).toBe("https://image.tmdb.org/t/p/w500/p.jpg");
     expect(await getPosterUrl(null)).toBeUndefined();
+  });
+});
+
+describe("findTitleId", () => {
+  it("needs the exact title and year, ignoring case and accents", async () => {
+    const fetchMock = stubTmdb(() => ({
+      results: [
+        { id: 1, title: "Amélie Returns", release_date: "2001-01-01" },
+        { id: 2, title: "Amélie", release_date: "1999-01-01" },
+        { id: 3, title: "Amélie", release_date: "2001-04-25" },
+      ],
+    }));
+    expect(await findTitleId("movie", "amelie", "2001")).toBe(3);
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("primary_release_year")).toBe("2001");
+    expect(await findTitleId("movie", "Amélie", "2010")).toBeUndefined();
+    expect(await findTitleId("movie", "Amélie", undefined)).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("getWhereToWatch", () => {
+  it("uses the UK's services only", async () => {
+    const provider = { provider_id: 8, provider_name: "Netflix", logo_path: "/n.jpg" };
+    stubTmdb((url) => ({
+      results: url.pathname.includes("/348/") ? { US: { flatrate: [provider] } } : { GB: { link: "https://tmdb/watch", flatrate: [provider] } },
+    }));
+    expect(await getWhereToWatch("tv", 1)).toEqual({
+      link: "https://tmdb/watch",
+      offers: [{ id: 8, name: "Netflix", logoPath: "/n.jpg", label: "Subscription" }],
+    });
+    expect(await getWhereToWatch("movie", 348)).toEqual({ offers: [], link: undefined });
   });
 });

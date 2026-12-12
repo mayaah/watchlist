@@ -11,7 +11,7 @@ vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn()
 const at = (y: number, month: number, d: number) => new Date(y, month - 1, d, 20).getTime();
 
 const movies: Movie[] = [
-  { key: "field", type: "movie", title: "Field of Dreams", year: "1989", runtime: 107, watchedDate: at(2026, 11, 22) },
+  { key: "field", type: "movie", title: "Field of Dreams", year: "1989", runtime: 107, watchedDate: at(2026, 11, 22), ratings: { sam: 3.5 } },
   { key: "apoc", type: "movie", title: "Apocalypse Now", year: "1979", runtime: 147, watchedDate: at(2026, 10, 19) },
   { key: "cuckoo", type: "movie", title: "One Flew Over the Cuckoo's Nest", year: "1975", runtime: 133, watchedDate: at(2026, 12, 6) },
   { key: "hard", type: "movie", title: "A Hard Day's Night", year: "1964", runtime: 87, watchedDate: at(2026, 11, 8) },
@@ -61,6 +61,14 @@ describe("Watched", () => {
     expect(within(row).getByText("1975 · 2h 13m")).toBeInTheDocument();
     expect(within(row).getByText("6")).toBeInTheDocument();
     expect(within(row).getByText("SUN")).toBeInTheDocument();
+  });
+
+  it("shows both ratings", () => {
+    renderAt();
+    const rated = within(screen.getByRole("link", { name: /Field of Dreams/ }));
+    expect(rated.getByRole("img", { name: "Sam: 3.5 out of 5 stars" })).toBeInTheDocument();
+    expect(rated.getByRole("img", { name: "Maya: not rated" })).toBeInTheDocument();
+    expect(within(screen.getByRole("link", { name: /Cuckoo/ })).getByText("Not rated yet")).toBeInTheDocument();
   });
 
   it("flips between newest and oldest first", async () => {

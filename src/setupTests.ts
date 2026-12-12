@@ -1,9 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+import { resetServices } from "./test/fakeServices";
+
+// Never talk to the real Firebase database from tests.
+vi.mock("./services/settings", async () => (await import("./test/fakeServices")).settingsMock);
 
 afterEach(() => {
   cleanup();
+  resetServices();
 });
 
 // jsdom has no ResizeObserver; Headless UI's Combobox uses it to size its

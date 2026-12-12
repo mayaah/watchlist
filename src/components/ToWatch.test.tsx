@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
 import AsMember from "../test/AsMember";
+import { pickServices } from "../test/fakeServices";
 import ToWatch from "./ToWatch";
 
 vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn() }));
@@ -29,7 +30,19 @@ vi.mock("../services/movies", () => ({
   },
 }));
 
+// Kane is on iPlayer, Good Morning on Netflix; Jeanne Dielman can only be rented.
+const provider = (provider_id: number) => [{ provider_id, provider_name: `Service ${provider_id}` }];
 const genreLists: Record<string, unknown> = {
+  "/3/search/movie": {
+    results: [
+      { id: 1, title: "Citizen Kane", release_date: "1941-04-17" },
+      { id: 2, title: "Jeanne Dielman", release_date: "1975-05-14" },
+      { id: 3, title: "Good Morning", release_date: "1959-05-12" },
+    ],
+  },
+  "/3/movie/1/watch/providers": { results: { GB: { free: provider(38) } } },
+  "/3/movie/2/watch/providers": { results: { GB: { rent: provider(38) } } },
+  "/3/movie/3/watch/providers": { results: { GB: { flatrate: provider(8) } } },
   "/3/genre/movie/list": { genres: [{ id: 18, name: "Drama" }, { id: 35, name: "Comedy" }, { id: 9648, name: "Mystery" }] },
   "/3/genre/tv/list": { genres: [{ id: 35, name: "Comedy" }] },
 };
@@ -182,5 +195,58 @@ describe("To watch", () => {
     await user.click(screen.getByRole("button", { name: "New to both" }));
     await user.click(screen.getByRole("button", { name: "Pick a random film" }));
     expect(screen.getByTestId("where")).toHaveTextContent(`/movie/${JEANNE}`);
+  });
+
+  it("filters to what's on our services, checking only when tapped; shuffle respects it", async () => {
+    const user = userEvent.setup();
+    pickServices(38);
+    renderAt();
+    const lookups = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/watch/providers")).length;
+    expect(lookups()).toBe(0);
+
+    await user.click(screen.getByRole("button", { name: "On our services" }));
+    const chip = await screen.findByRole("button", { name: "On our services · 1" });
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    expect(titles()).toEqual(["Citizen Kane"]); // renting doesn't count
+    expect(lookups()).toBe(3);
+
+    pickServices(38, 8); // ticked on the other phone
+    expect(titles()).toEqual(["Citizen Kane", "Good Morning"]);
+
+    await user.click(screen.getByRole("button", { name: "On our services · 2" }));
+    expect(titles()).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "On our services" }));
+    expect(lookups()).toBe(3); // remembered
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    await user.click(screen.getByRole("button", { name: "Pick a random film" }));
+    expect(screen.getByTestId("where")).toHaveTextContent(`/movie/${MORNING}`);
+  });
+
+  it("keeps the whole list while checking services", async () => {
+    const user = userEvent.setup();
+    pickServices(38);
+    vi.mocked(fetch).mockImplementation(() => new Promise(() => {})); // never answers
+    renderAt();
+    await user.click(screen.getByRole("button", { name: "On our services" }));
+    expect(screen.getByRole("button", { name: "Checking services…" })).toBeDisabled();
+    expect(titles()).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Under 2 hours" }));
+    expect(titles()).toEqual(["Citizen Kane", "Good Morning"]);
+    expect(screen.getByRole("button", { name: "On our services" })).toBeEnabled();
+  });
+
+  it("says so when the services couldn't be checked", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    pickServices(38);
+    vi.mocked(fetch).mockRejectedValue(new Error("offline"));
+    renderAt();
+    await user.click(screen.getByRole("button", { name: "On our services" }));
+    expect(await screen.findByText(/^Couldn't check your services/)).toBeInTheDocument();
+  });
+
+  it("leads to picking services when there are none yet", () => {
+    renderAt("/movies");
+    expect(screen.getByRole("link", { name: "On our services · Set up" })).toHaveAttribute("href", "/services");
   });
 });

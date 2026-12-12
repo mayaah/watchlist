@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { type Session, signInWithGoogle, signOut } from "./services/auth";
 import { clearTmdbCache } from "./services/tmdb";
+import { pickServices } from "./test/fakeServices";
 
 // Never talk to the real Firebase database from tests: replace the movies
 // service with one that immediately reports two titles.
@@ -132,6 +133,25 @@ describe("Signing in", () => {
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 
+  it("asks visitors to sign in before setting up services", async () => {
+    const user = userEvent.setup();
+    open("/");
+    await user.click(screen.getByRole("button", { name: "On our services · Set up" }));
+    expect(await screen.findByRole("dialog", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("opens our services from the account sheet, which shows the picked ones", async () => {
+    const user = userEvent.setup();
+    fake.session = maya;
+    pickServices(11);
+    open("/");
+    await user.click(screen.getByRole("button", { name: "Signed in as Maya. Open account" }));
+    const row = within(await screen.findByRole("dialog", { name: "Account" })).getByRole("link", { name: /Our streaming services/ });
+    expect(row).toHaveTextContent(/MUBI$/);
+    await user.click(row);
+    expect(await screen.findByRole("heading", { name: "Our streaming services" })).toBeInTheDocument();
+  });
+
   it("signs out from the account sheet", async () => {
     const user = userEvent.setup();
     fake.session = maya;
@@ -165,7 +185,7 @@ describe("Signing in", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it.each(["/add", "/movie/a/edit"])("asks visitors to sign in at %s; Not now goes to the list", async (url) => {
+  it.each(["/add", "/movie/a/edit", "/services"])("asks visitors to sign in at %s; Not now goes to the list", async (url) => {
     const user = userEvent.setup();
     open(url);
     expect(await screen.findByRole("dialog", { name: "Sign in" })).toBeInTheDocument();

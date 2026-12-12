@@ -5,16 +5,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMovie, removeMovie, updateMovie } from "../services/movies";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
+import AsMember from "../test/AsMember";
 import AddFilm from "./AddFilm";
 import EditFilm from "./EditFilm";
 
 const kane: Movie = { key: "kane", type: "movie", title: "Citizen Kane", genres: [9648, 18], language: "en", runtime: 119 };
 const severance: Movie = { key: "sev", type: "tv", title: "Severance", genres: [10765], language: "en", runtime: 55 };
+// Added 1 Jul 2023, going by its push key.
+const obscure: Movie = { key: "-NZHaKM2QOSqJ5-sweG9", type: "movie", title: "Obscure Film", year: "2001" };
+const alien: Movie = { key: "alien", type: "movie", title: "Alien", year: "1979", watchedDate: new Date(2026, 11, 9, 12).getTime() };
 const byKey: Record<string, Movie> = { kane, sev: severance };
 
 vi.mock("../services/movies", () => ({
   subscribeOne: (key: string, onChange: (movie: Movie | null) => void) => {
     onChange(byKey[key] ?? null);
+    return () => {};
+  },
+  subscribeAll: (onChange: (movies: Movie[]) => void) => {
+    onChange([kane, severance, obscure, alien]);
     return () => {};
   },
   createMovie: vi.fn(() => Promise.resolve("new-key")),
@@ -78,6 +86,7 @@ const open = (url: string, state?: unknown) => {
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: AsMember },
   );
 };
 
@@ -112,6 +121,7 @@ describe("Add", () => {
     expect(createMovie).toHaveBeenCalledWith({
       type: "movie",
       title: "Alien",
+      tmdbId: 348,
       year: "1979",
       description: "In space…",
       genres: [28],
@@ -122,6 +132,7 @@ describe("Add", () => {
       fullPosterUrl: "https://image.tmdb.org/t/p/w500/alien.jpg",
       trailerUrl: "https://www.youtube.com/embed/trailer348",
       notes: "Sam suggested it",
+      addedBy: "maya", // who's signed in
     });
     expect(await screen.findByTestId("where")).toHaveTextContent("/movies");
   });
@@ -135,6 +146,42 @@ describe("Add", () => {
     expect(value("TITLE")).toBe("Obscure Film");
     expect(value("TRAILER URL")).toBe("");
     expect(value("POSTER URL")).toBe("");
+  });
+
+  it("warns about a title already on To watch, but still adds it", async () => {
+    const user = userEvent.setup();
+    open("/add");
+    await user.type(screen.getByPlaceholderText("Search for a film"), "obscure");
+    await user.click(await screen.findByRole("option", { name: "Obscure Film (2001)" }));
+    expect(await screen.findByText("Already on To watch")).toBeInTheDocument();
+    expect(screen.getByText("Added 1 Jul 2023. You can still add it again.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View Obscure Film" })).toHaveAttribute("href", `/movie/${obscure.key}`);
+
+    await user.click(screen.getByRole("button", { name: "Add to watchlist" }));
+    expect(createMovie).toHaveBeenCalledWith(expect.objectContaining({ title: "Obscure Film", tmdbId: 999 }));
+  });
+
+  it("warns about a watched title typed in by hand, for films only", async () => {
+    const user = userEvent.setup();
+    open("/add");
+    await user.type(screen.getByLabelText("TITLE"), "alien");
+    expect(screen.queryByText(/^Already/)).not.toBeInTheDocument(); // it could be a remake
+    await user.type(screen.getByLabelText("YEAR"), "1979");
+    expect(screen.getByText("Already watched · 9 Dec")).toBeInTheDocument();
+    expect(screen.getByText("Watched 9 Dec 2026. You can still add it again.")).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "TV" }));
+    expect(screen.queryByText(/^Already/)).not.toBeInTheDocument();
+  });
+
+  it("forgets the search result when the title is changed by hand", async () => {
+    const user = userEvent.setup();
+    open("/add");
+    await user.type(screen.getByPlaceholderText("Search for a film"), "alien");
+    await user.click(await screen.findByRole("option", { name: "Alien (1979)" }));
+    await screen.findByText("Filled in");
+    await user.type(screen.getByLabelText("TITLE"), "s");
+    await user.click(screen.getByRole("button", { name: "Add to watchlist" }));
+    expect(vi.mocked(createMovie).mock.calls[0][0]).not.toHaveProperty("tmdbId");
   });
 
   it("needs a title, and only accepts digits for year and runtime", async () => {

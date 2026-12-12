@@ -2,6 +2,7 @@ import type { MediaType, Movie } from "../types";
 
 /** The filter chips on the To watch list; only one can be active. */
 export type ListFilter =
+  | { kind: "onOurServices" }
   | { kind: "underTwoHours" }
   | { kind: "newToBoth" }
   | { kind: "samNotSeen" }
@@ -18,18 +19,21 @@ export const toWatchOf = (movies: Movie[], type: MediaType) =>
 export const watchedOf = (movies: Movie[], type: MediaType) =>
   movies.filter((movie) => movie.type === type && isWatched(movie));
 
-/** Lowercase without accents, so "amelie" finds "Amélie". */
-const fold = (text: string) =>
-  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+/** Lowercase without accents, so "amelie" finds "Amélie" (and "..." equals "…"). */
+export const fold = (text: string) =>
+  text.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
 export function matchesSearch(movie: Movie, query: string): boolean {
   const q = fold(query);
   return q === "" || fold(movie.title).includes(q);
 }
 
-export function matchesFilter(movie: Movie, filter: ListFilter | null): boolean {
+/** `onOurServices`: the keys of the titles that are; see `useOnOurServices`. */
+export function matchesFilter(movie: Movie, filter: ListFilter | null, onOurServices?: ReadonlySet<string>): boolean {
   if (!filter) return true;
   switch (filter.kind) {
+    case "onOurServices":
+      return onOurServices?.has(movie.key) ?? false;
     case "underTwoHours":
       // For TV, the runtime is one episode.
       return movie.runtime !== undefined && movie.runtime < 120;

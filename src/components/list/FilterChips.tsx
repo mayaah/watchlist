@@ -1,32 +1,32 @@
+import type { ReactNode } from "react";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import type { ListFilter } from "../../utils/listFilters";
 import { popup, popupItem, popupMessage } from "../ui/popupStyles";
+import { chip } from "./chipStyles";
 
 interface FilterChipsProps {
   value: ListFilter | null;
   onChange: (filter: ListFilter | null) => void;
   /** Genres to offer in the Genre menu, already sorted. */
   genres: { id: number; name: string }[];
+  /** Chips to put first. */
+  children?: ReactNode;
 }
 
-const SIMPLE: { kind: Exclude<ListFilter["kind"], "genre">; label: string }[] = [
+const SIMPLE: { kind: Exclude<ListFilter["kind"], "genre" | "onOurServices">; label: string }[] = [
   { kind: "underTwoHours", label: "Under 2 hours" },
   { kind: "newToBoth", label: "New to both" },
   { kind: "samNotSeen", label: "Sam hasn't seen" },
   { kind: "mayaNotSeen", label: "Maya hasn't seen" },
 ];
 
-const chip = (on: boolean) =>
-  `flex h-9 flex-none items-center rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap ${
-    on ? "border-ink bg-ink text-paper" : "border-line bg-surface text-ink"
-  }`;
-
 /** Single-select filter chips; tapping the active chip clears it. */
-export default function FilterChips({ value, onChange, genres }: FilterChipsProps) {
+export default function FilterChips({ value, onChange, genres, children }: FilterChipsProps) {
   const activeGenre = value?.kind === "genre" ? genres.find((g) => g.id === value.genreId) : undefined;
 
   return (
     <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      {children}
       {SIMPLE.map(({ kind, label }) => {
         const on = value?.kind === kind;
         return (
