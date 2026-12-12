@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MediaType } from "../../types";
+import type { ListView } from "../../types";
 import { LIST_SORTS, type ListSort } from "../../utils/listSort";
 import Sheet from "../ui/Sheet";
 import { CheckIcon, ChevronDownIcon, SortIcon } from "./icons";
@@ -7,7 +7,7 @@ import { CheckIcon, ChevronDownIcon, SortIcon } from "./icons";
 interface SortControlProps {
   value: ListSort;
   onChange: (sort: ListSort) => void;
-  type: MediaType;
+  view: ListView;
 }
 
 /** `short` is the button's label, when it differs from the one in the sheet. */
@@ -20,7 +20,7 @@ const OPTIONS: Record<ListSort, { label: string; short?: string; hint: string }>
 };
 
 /** The sort button above the To watch list, and the sheet it opens. */
-export default function SortControl({ value, onChange, type }: SortControlProps) {
+export default function SortControl({ value, onChange, view }: SortControlProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const current = OPTIONS[value];
@@ -62,7 +62,7 @@ export default function SortControl({ value, onChange, type }: SortControlProps)
                 <span className="flex flex-col gap-0.5">
                   <span className={`text-base leading-tight ${on ? "font-bold" : "font-medium"}`}>{label}</span>
                   <span className="font-mono text-[11px] text-muted">
-                    {type === "tv" ? hint.replace("FILM", "SHOW") : hint}
+                    {view === "tv" ? hint.replace("FILM", "SHOW") : view === "all" ? hint.replace("FILM ", "") : hint}
                   </span>
                 </span>
                 {on && <CheckIcon />}

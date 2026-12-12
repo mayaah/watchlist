@@ -6,12 +6,15 @@ import Poster from "../Poster";
 import { ChevronRightIcon } from "./icons";
 import { metaLine } from "./metaLine";
 import SeenTags from "./SeenTags";
+import TypeLabel from "./TypeLabel";
 
 interface FilmRowProps {
   movie: Movie;
   genreNames: Record<number, string>;
   /** Show the date it was added instead of the chevron. */
   showAdded?: boolean;
+  /** Mark TV titles, when films and TV are listed together. */
+  showType?: boolean;
 }
 
 export function RowLink({ movie, children, className = "py-3" }: { movie: Movie; children: ReactNode; className?: string }) {
@@ -28,7 +31,7 @@ export function RowLink({ movie, children, className = "py-3" }: { movie: Movie;
 }
 
 /** A row on the To watch list. */
-export default function FilmRow({ movie, genreNames, showAdded = false }: FilmRowProps) {
+export default function FilmRow({ movie, genreNames, showAdded = false, showType = false }: FilmRowProps) {
   const meta = metaLine(movie, genreNames);
   const time = showAdded ? addedAt(movie.key) : undefined;
   const added = time === undefined ? undefined : addedDay(time);
@@ -36,7 +39,9 @@ export default function FilmRow({ movie, genreNames, showAdded = false }: FilmRo
     <RowLink movie={movie}>
       <Poster movie={movie} className="h-[84px] w-14" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="text-[17px] leading-[1.2] font-bold tracking-[-0.01em]">{movie.title}</div>
+        <div className="text-[17px] leading-[1.2] font-bold tracking-[-0.01em]">
+          {movie.title} {showType && movie.type === "tv" && <TypeLabel type="tv" />}
+        </div>
         {meta && <div className="font-mono text-xs text-muted">{meta}</div>}
         <SeenTags movie={movie} />
       </div>

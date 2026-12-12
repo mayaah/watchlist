@@ -5,9 +5,12 @@ import Poster from "../Poster";
 import { CheckIcon } from "./icons";
 import { metaLine } from "./metaLine";
 import RowActions, { type RowAction } from "./RowActions";
+import TypeLabel from "./TypeLabel";
 
 interface WatchingCardProps {
   movie: Movie;
+  /** Say whether it's a film or TV, when they are listed together. */
+  showType: boolean;
   /** Left out for visitors, who don't get the Done button. */
   onDone?: () => void;
   /** Swipe and long-press shortcuts; also members only. */
@@ -15,7 +18,7 @@ interface WatchingCardProps {
 }
 
 /** A title under Watching now, at the top of To watch. */
-export default function WatchingCard({ movie, onDone, actions }: WatchingCardProps) {
+export default function WatchingCard({ movie, showType, onDone, actions }: WatchingCardProps) {
   const { pathname, search } = useLocation();
   const meta = metaLine(movie, {}, false);
 
@@ -30,9 +33,7 @@ export default function WatchingCard({ movie, onDone, actions }: WatchingCardPro
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-base leading-[1.2] font-bold">{movie.title}</span>
-            <span className="flex-none rounded border border-line px-1 py-px font-mono text-[10px] text-muted">
-              {movie.type === "tv" ? "TV" : "FILM"}
-            </span>
+            {showType && <TypeLabel type={movie.type} />}
           </span>
           {meta && <span className="font-mono text-xs text-muted">{meta}</span>}
           {movie.watchingSince !== undefined && (

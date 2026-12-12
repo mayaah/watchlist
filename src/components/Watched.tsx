@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useMediaType } from "../hooks/useMediaType";
+import { useListView } from "../hooks/useListView";
 import { useMovies } from "../hooks/useMovies";
 import { matchesSearch, toWatchOf, watchedOf } from "../utils/listFilters";
 import { groupByMonth, watchedSummary } from "../utils/watchedGroups";
@@ -11,11 +11,11 @@ import WatchedRow from "./list/WatchedRow";
 /** The Watched list (`/watched`): by date watched, grouped by month. */
 export default function Watched() {
   const { movies, loading } = useMovies();
-  const [type, setType] = useMediaType();
+  const [view, setView] = useListView();
   const [query, setQuery] = useState("");
   const [newestFirst, setNewestFirst] = useState(true);
 
-  const watched = useMemo(() => watchedOf(movies, type), [movies, type]);
+  const watched = useMemo(() => watchedOf(movies, view), [movies, view]);
   const groups = useMemo(
     () => groupByMonth(watched.filter((movie) => matchesSearch(movie, query)), newestFirst),
     [watched, query, newestFirst],
@@ -24,9 +24,9 @@ export default function Watched() {
   return (
     <ListLayout
       tab="watched"
-      type={type}
-      onTypeChange={setType}
-      counts={{ toWatch: toWatchOf(movies, type).length, watched: watched.length }}
+      view={view}
+      onViewChange={setView}
+      counts={{ toWatch: toWatchOf(movies, view).length, watched: watched.length }}
       controls={
         <>
           <div className="flex gap-2">
@@ -41,7 +41,7 @@ export default function Watched() {
               {newestFirst ? "Newest" : "Oldest"}
             </button>
           </div>
-          <p className="m-0 font-mono text-xs text-muted">{watchedSummary(watched, type)}</p>
+          <p className="m-0 font-mono text-xs text-muted">{watchedSummary(watched, view)}</p>
         </>
       }
     >
@@ -51,14 +51,14 @@ export default function Watched() {
             {group.label}
           </h2>
           {group.movies.map((movie) => (
-            <WatchedRow key={movie.key} movie={movie} />
+            <WatchedRow key={movie.key} movie={movie} showType={view === "all"} />
           ))}
         </section>
       ))}
       {!loading && groups.length === 0 && (
         <p className="my-12 text-center text-[15px] text-muted">
           {watched.length === 0
-            ? `Nothing watched yet. Mark ${type === "tv" ? "a show" : "a film"} as watched from its page.`
+            ? `Nothing watched yet. Mark ${view === "all" ? "something" : view === "tv" ? "a show" : "a film"} as watched from its page.`
             : "Nothing matches that search."}
         </p>
       )}

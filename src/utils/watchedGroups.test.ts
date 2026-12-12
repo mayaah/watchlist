@@ -46,6 +46,10 @@ describe("watched groups", () => {
     expect(watchedSummary([w("Unknown", 1)], "movie")).toBe("1 FILM · 0M WATCHED TOGETHER");
   });
 
+  it("summary for both is how many of each", () => {
+    expect(watchedSummary([...all, { ...w("Fleabag", 1, 26), type: "tv" }], "all")).toBe("4 FILMS · 1 SHOW");
+  });
+
   it("summary for TV is only the count", () => {
     expect(watchedSummary([w("Fleabag", 1, 26), w("The Bear", 2, 30)], "tv")).toBe("2 SHOWS");
     expect(watchedSummary([w("Fleabag", 1, 26)], "tv")).toBe("1 SHOW");

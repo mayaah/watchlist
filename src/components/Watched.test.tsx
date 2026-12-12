@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Movie } from "../types";
 import AsMember from "../test/AsMember";
 import Watched from "./Watched";
@@ -26,9 +26,12 @@ vi.mock("../services/movies", () => ({
   },
 }));
 
-const renderAt = (url = "/watched") =>
+beforeEach(() => localStorage.setItem("watchlist.view", "movie"));
+afterEach(() => localStorage.clear());
+
+const renderAt = () =>
   render(
-    <MemoryRouter initialEntries={[url]}>
+    <MemoryRouter initialEntries={["/watched"]}>
       <Watched />
     </MemoryRouter>,
     { wrapper: AsMember },
@@ -91,8 +94,18 @@ describe("Watched", () => {
     expect(screen.getByText("Nothing matches that search.")).toBeInTheDocument();
   });
 
+  it("starts with films and TV together, marking the TV titles", () => {
+    localStorage.clear();
+    renderAt();
+    expect(screen.getByText("4 FILMS · 1 SHOW")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Watched 5" })).toBeInTheDocument();
+    expect(within(screen.getByRole("link", { name: /Fleabag/ })).getByText("TV")).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getAllByText("TV")).toHaveLength(1);
+  });
+
   it("shows only the count for TV", () => {
-    renderAt("/watched?type=tv");
+    localStorage.setItem("watchlist.view", "tv");
+    renderAt();
     expect(screen.getByText("1 SHOW")).toBeInTheDocument();
     expect(outline()).toEqual([["SEPTEMBER 2026", ["Fleabag"]]]);
   });

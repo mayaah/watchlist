@@ -102,8 +102,8 @@ describe("Film page", () => {
   });
 
   it("goes back to the list it was opened from", () => {
-    open("/movie/cuckoo", { from: "/watched?type=tv" });
-    expect(screen.getByRole("link", { name: "Watched" })).toHaveAttribute("href", "/watched?type=tv");
+    open("/movie/cuckoo", { from: "/watched" });
+    expect(screen.getByRole("link", { name: "Watched" })).toHaveAttribute("href", "/watched");
   });
 
   it("leaves out unknown facts, the description and the trailer", () => {

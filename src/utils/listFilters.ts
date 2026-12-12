@@ -1,4 +1,4 @@
-import type { MediaType, Movie } from "../types";
+import type { ListView, Movie } from "../types";
 
 /** The filter chips on the To watch list; only one can be active. */
 export type ListFilter =
@@ -14,17 +14,19 @@ export const isWatched = (movie: Movie) => movie.watchedDate !== undefined;
 /** Started, but not marked as watched yet. */
 export const isWatching = (movie: Movie) => !isWatched(movie) && movie.watchingSince !== undefined;
 
-/** Films and shows being watched, the one started first at the top. */
-export const watchingOf = (movies: Movie[]) =>
-  movies.filter(isWatching).sort((a, b) => (a.watchingSince ?? 0) - (b.watchingSince ?? 0));
+const isIn = (view: ListView, movie: Movie) => view === "all" || movie.type === view;
 
-/** Unwatched titles of one type (including those being watched), in database order. */
-export const toWatchOf = (movies: Movie[], type: MediaType) =>
-  movies.filter((movie) => movie.type === type && !isWatched(movie));
+/** Titles being watched, the one started first at the top. */
+export const watchingOf = (movies: Movie[], view: ListView) =>
+  movies.filter((movie) => isIn(view, movie) && isWatching(movie)).sort((a, b) => (a.watchingSince ?? 0) - (b.watchingSince ?? 0));
 
-/** Watched titles of one type, in database order. */
-export const watchedOf = (movies: Movie[], type: MediaType) =>
-  movies.filter((movie) => movie.type === type && isWatched(movie));
+/** Unwatched titles (including those being watched), in database order. */
+export const toWatchOf = (movies: Movie[], view: ListView) =>
+  movies.filter((movie) => isIn(view, movie) && !isWatched(movie));
+
+/** Watched titles, in database order. */
+export const watchedOf = (movies: Movie[], view: ListView) =>
+  movies.filter((movie) => isIn(view, movie) && isWatched(movie));
 
 /** Lowercase without accents, so "amelie" finds "Amélie" (and "..." equals "…"). */
 export const fold = (text: string) =>

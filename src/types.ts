@@ -5,6 +5,9 @@ export const MEDIA_TYPES = {
 
 export type MediaType = (typeof MEDIA_TYPES)[keyof typeof MEDIA_TYPES];
 
+/** What the lists show: both films and TV, or one of them. */
+export type ListView = "all" | MediaType;
+
 /** The two members; also their keys in the database. */
 export type Person = "sam" | "maya";
 

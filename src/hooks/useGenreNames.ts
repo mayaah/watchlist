@@ -1,20 +1,24 @@
 import { useEffect, useState } from "react";
 import { getGenreNames } from "../services/tmdb";
-import type { MediaType } from "../types";
+import type { ListView } from "../types";
 
-/** TMDB genre ID → name for one type (cached after the first load). */
-export function useGenreNames(type: MediaType): Record<number, string> {
-  const [names, setNames] = useState<{ type: MediaType; names: Record<number, string> }>({ type, names: {} });
+// Films and TV have their own genres; the ones in both have the same ID and name.
+const load = async (view: ListView) =>
+  view === "all" ? { ...(await getGenreNames("movie")), ...(await getGenreNames("tv")) } : getGenreNames(view);
+
+/** TMDB genre ID → name for films, TV or both (cached after the first load). */
+export function useGenreNames(view: ListView): Record<number, string> {
+  const [loaded, setLoaded] = useState<{ view: ListView; names: Record<number, string> }>({ view, names: {} });
 
   useEffect(() => {
     let stale = false;
-    getGenreNames(type)
-      .then((loaded) => !stale && setNames({ type, names: loaded }))
+    load(view)
+      .then((names) => !stale && setLoaded({ view, names }))
       .catch(console.error);
     return () => {
       stale = true;
     };
-  }, [type]);
+  }, [view]);
 
-  return names.type === type ? names.names : {};
+  return loaded.view === view ? loaded.names : {};
 }
