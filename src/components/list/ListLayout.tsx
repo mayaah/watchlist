@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
+import { useMember } from "../../hooks/useMember";
 import type { MediaType } from "../../types";
+import AccountButton from "../member/AccountButton";
+import SignInButton from "../member/SignInButton";
 import { PlusIcon } from "./icons";
 
 export type ListTab = "toWatch" | "watched";
@@ -28,6 +31,7 @@ const tabLink = (on: boolean) =>
  * tabs) above a scrolling list. One centred column on wide screens.
  */
 export default function ListLayout({ tab, type, onTypeChange, counts, controls, children }: ListLayoutProps) {
+  const { person, loading } = useMember();
   const { search } = useLocation(); // keep ?type=tv when switching tabs or adding
 
   return (
@@ -35,8 +39,12 @@ export default function ListLayout({ tab, type, onTypeChange, counts, controls, 
       <header className="flex flex-none flex-col gap-3.5 border-b border-line px-5 pt-[18px] pb-3">
         <div className="flex items-end justify-between">
           <div>
-            <p className="m-0 font-mono text-xs tracking-[0.04em] text-muted">SAM &amp; MAYA</p>
-            <h1 className="m-0 text-[34px] leading-[1.05] font-bold tracking-[-0.03em]">Watchlist</h1>
+            {person ? (
+              <AccountButton person={person} />
+            ) : (
+              <p className="m-0 font-mono text-xs tracking-[0.04em] text-muted">SAM &amp; MAYA</p>
+            )}
+            <h1 className="m-0 text-[34px] leading-[1.05] font-bold tracking-[-0.03em] max-[389px]:text-[30px]">Watchlist</h1>
           </div>
           <div className="flex items-center gap-2">
             <div role="group" aria-label="Films or TV" className="flex h-10 overflow-hidden rounded-full border border-line bg-surface">
@@ -47,13 +55,20 @@ export default function ListLayout({ tab, type, onTypeChange, counts, controls, 
                 TV
               </button>
             </div>
-            <Link
-              to={{ pathname: "/add", search }}
-              aria-label={type === "tv" ? "Add a TV show" : "Add a film"}
-              className="flex size-12 items-center justify-center rounded-full bg-ink text-paper"
-            >
-              <PlusIcon />
-            </Link>
+            {person && (
+              <Link
+                to={{ pathname: "/add", search }}
+                aria-label={type === "tv" ? "Add a TV show" : "Add a film"}
+                className="flex size-12 items-center justify-center rounded-full bg-ink text-paper"
+              >
+                <PlusIcon />
+              </Link>
+            )}
+            {!person && !loading && (
+              <SignInButton className="h-11 flex-none cursor-pointer rounded-full bg-ink px-4 text-[15px] font-bold text-paper max-[389px]:px-3">
+                Sign in
+              </SignInButton>
+            )}
           </div>
         </div>
 

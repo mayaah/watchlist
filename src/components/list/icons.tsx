@@ -66,6 +66,20 @@ export const CheckIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
+export const LockIcon = () => (
+  <svg {...svg(16, 2)}>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
+
+export const WarningIcon = () => (
+  <svg {...svg(18, 2)} className="flex-none">
+    <path d="M12 3.5 2.5 20h19z" />
+    <path d="M12 10v4.5M12 17.5v.01" />
+  </svg>
+);
+
 export const PlayIcon = () => (
   <svg aria-hidden="true" width={24} height={24} viewBox="0 0 24 24" fill="#fff">
     <path d="M8 5v14l11-7z" />

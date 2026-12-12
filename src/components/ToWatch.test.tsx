@@ -4,7 +4,10 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTmdbCache } from "../services/tmdb";
 import type { Movie } from "../types";
+import AsMember from "../test/AsMember";
 import ToWatch from "./ToWatch";
+
+vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn() }));
 
 // Push keys, so titles have a date added: Kane is the newest, Good Morning the oldest.
 const KANE = "-NZHaKM2QOSqJ5-sweG9";
@@ -61,6 +64,7 @@ const renderAt = (url = "/movies") =>
         <Route path="*" element={<Where />} />
       </Routes>
     </MemoryRouter>,
+    { wrapper: AsMember },
   );
 
 const titles = () =>

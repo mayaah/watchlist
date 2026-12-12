@@ -2,19 +2,23 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { useGenreNames } from "../hooks/useGenreNames";
 import { useLanguageNames } from "../hooks/useLanguageNames";
+import { useMember } from "../hooks/useMember";
 import { useMovie } from "../hooks/useMovie";
 import { type MovieUpdate, updateMovie } from "../services/movies";
 import type { Movie } from "../types";
 import { formatRuntime, formatWatchedDay } from "../utils/format";
 import SeenPill from "./film/SeenPill";
+import SeenTag from "./film/SeenTag";
 import TrailerPlayer from "./film/TrailerPlayer";
-import { CheckIcon, ChevronLeftIcon } from "./list/icons";
+import { CheckIcon, ChevronLeftIcon, LockIcon } from "./list/icons";
+import SignInButton from "./member/SignInButton";
 import Poster from "./Poster";
 
 /** The film page (`/movie/:id`), for films and TV shows. */
 export default function FilmPage() {
   const { id } = useParams<{ id: string }>();
   const { movie, loading } = useMovie(id);
+  const member = useMember();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -23,8 +27,9 @@ export default function FilmPage() {
   return (
     <div className="mx-auto max-w-[640px]">
       <TopBar editTo={movie ? `/movie/${movie.key}/edit` : undefined} />
+      {/* Wait to know who's looking, so the page doesn't switch versions. */}
       {movie ? (
-        <Film key={movie.key} movie={movie} />
+        !member.loading && <Film key={movie.key} movie={movie} canEdit={member.person !== null} />
       ) : (
         !loading && <p className="px-5 py-12 text-center text-[15px] text-muted">This title isn't on the watchlist (anymore).</p>
       )}
@@ -33,6 +38,7 @@ export default function FilmPage() {
 }
 
 function TopBar({ editTo }: { editTo?: string }) {
+  const { person, loading } = useMember();
   // Where the list row or shuffle sent us from; opened directly, go to To watch.
   const { state } = useLocation();
   const from = (state as { from?: string } | null)?.from ?? "/movies";
@@ -41,18 +47,25 @@ function TopBar({ editTo }: { editTo?: string }) {
     <div className="flex items-center justify-between border-b border-line py-2 pr-3 pl-1">
       <Link to={from} className="flex h-11 items-center gap-1 px-2 text-[15px] font-medium">
         <ChevronLeftIcon />
-        Watchlist
+        {from.startsWith("/watched") ? "Watched" : "To watch"}
       </Link>
-      {editTo && (
+      {editTo && person && (
         <Link to={editTo} state={state} className="flex h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold">
           Edit
         </Link>
+      )}
+      {editTo && !person && !loading && (
+        <SignInButton className="flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold">
+          <LockIcon />
+          Sign in to edit
+        </SignInButton>
       )}
     </div>
   );
 }
 
-function Film({ movie }: { movie: Movie }) {
+/** `canEdit` is false for visitors: they see everything, without any controls. */
+function Film({ movie, canEdit }: { movie: Movie; canEdit: boolean }) {
   const genreNames = useGenreNames(movie.type);
   const languageNames = useLanguageNames();
   const [saving, setSaving] = useState(false);
@@ -105,7 +118,14 @@ function Film({ movie }: { movie: Movie }) {
         </div>
       </div>
 
-      {movie.watchedDate === undefined ? (
+      {!canEdit ? (
+        movie.watchedDate !== undefined && (
+          <div className="flex h-[34px] items-center gap-1.5 self-start rounded-full bg-done-bg px-3 text-sm font-bold text-done-fg">
+            <CheckIcon size={18} />
+            Watched · {formatWatchedDay(movie.watchedDate)}
+          </div>
+        )
+      ) : movie.watchedDate === undefined ? (
         <button
           type="button"
           disabled={saving}
@@ -132,11 +152,22 @@ function Film({ movie }: { movie: Movie }) {
         </div>
       )}
 
-      <div className="-mt-2 flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-xs text-muted">SEEN BEFORE</span>
-        <SeenPill who="Sam" on={!!movie.samHasSeen} disabled={saving} onToggle={() => save({ samHasSeen: !movie.samHasSeen })} />
-        <SeenPill who="Maya" on={!!movie.mayaHasSeen} disabled={saving} onToggle={() => save({ mayaHasSeen: !movie.mayaHasSeen })} />
-      </div>
+      {(canEdit || movie.samHasSeen || movie.mayaHasSeen) && (
+        <div className="-mt-2 flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-xs text-muted">SEEN BEFORE</span>
+          {canEdit ? (
+            <>
+              <SeenPill who="Sam" on={!!movie.samHasSeen} disabled={saving} onToggle={() => save({ samHasSeen: !movie.samHasSeen })} />
+              <SeenPill who="Maya" on={!!movie.mayaHasSeen} disabled={saving} onToggle={() => save({ mayaHasSeen: !movie.mayaHasSeen })} />
+            </>
+          ) : (
+            <>
+              {movie.samHasSeen && <SeenTag person="sam">Sam</SeenTag>}
+              {movie.mayaHasSeen && <SeenTag person="maya">Maya</SeenTag>}
+            </>
+          )}
+        </div>
+      )}
       {error && (
         <p role="alert" className="-mt-2 text-sm text-play">
           Couldn't save. Check your connection and try again.
@@ -149,9 +180,13 @@ function Film({ movie }: { movie: Movie }) {
 
       <div className="flex flex-col gap-2">
         <span className="font-mono text-xs text-muted">NOTES</span>
-        <div className="min-h-[72px] rounded-xl border border-line bg-surface px-4 py-3.5 text-[15px] whitespace-pre-wrap">
-          {movie.notes || <span className="text-placeholder">No notes yet</span>}
-        </div>
+        {!canEdit && !movie.notes ? (
+          <p className="text-[15px] text-muted">No notes.</p>
+        ) : (
+          <div className="min-h-[72px] rounded-xl border border-line bg-surface px-4 py-3.5 text-[15px] whitespace-pre-wrap">
+            {movie.notes || <span className="text-placeholder">No notes yet</span>}
+          </div>
+        )}
       </div>
     </div>
   );

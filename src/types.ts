@@ -5,6 +5,13 @@ export const MEDIA_TYPES = {
 
 export type MediaType = (typeof MEDIA_TYPES)[keyof typeof MEDIA_TYPES];
 
+/** The two members; also their keys in the database. */
+export type Person = "sam" | "maya";
+
+export const PERSON_NAMES: Record<Person, string> = { sam: "Sam", maya: "Maya" };
+
+export const isPerson = (value: unknown): value is Person => value === "sam" || value === "maya";
+
 /**
  * A title on the watchlist, as stored under /movies/<key> in Firebase.
  *

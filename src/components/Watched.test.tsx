@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { Movie } from "../types";
+import AsMember from "../test/AsMember";
 import Watched from "./Watched";
+
+vi.mock("../services/auth", () => ({ signInWithGoogle: vi.fn(), signOut: vi.fn() }));
 
 const at = (y: number, month: number, d: number) => new Date(y, month - 1, d, 20).getTime();
 
@@ -28,6 +31,7 @@ const renderAt = (url = "/watched") =>
     <MemoryRouter initialEntries={[url]}>
       <Watched />
     </MemoryRouter>,
+    { wrapper: AsMember },
   );
 
 /** Month headings and row titles, in page order. */
