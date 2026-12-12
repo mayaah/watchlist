@@ -54,6 +54,7 @@ const genreLists: Record<string, unknown> = {
 };
 
 beforeEach(() => {
+  localStorage.setItem("watchlist.view", "movie");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string | URL) => {
@@ -108,17 +109,49 @@ describe("To watch", () => {
     expect(within(screen.getByRole("link", { name: /Jeanne/ })).getByText("New to both")).toBeInTheDocument();
   });
 
-  it("switches between films and TV, and keeps the choice in the URL and tab links", async () => {
-    const user = userEvent.setup();
+  it("starts with films and TV together, marking the TV titles", async () => {
+    localStorage.clear();
     renderAt();
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    expect(titles()).toEqual(["Citizen Kane", "Jeanne Dielman", "Good Morning", "Fleabag"]);
+    expect(screen.getByRole("link", { name: "To watch 4" })).toBeInTheDocument();
+    expect(within(screen.getByRole("link", { name: /Fleabag/ })).getByText("TV")).toBeInTheDocument();
+    expect(within(screen.getByRole("link", { name: /Citizen Kane/ })).queryByText("FILM")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add a film or TV show" })).toHaveAttribute("href", "/add");
+    expect(screen.getByRole("button", { name: "Pick a random title" })).toBeEnabled();
+    expect(await screen.findByText("2016 · 26m · Comedy")).toBeInTheDocument();
+  });
+
+  it("switches between films and TV, and remembers the choice", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderAt();
     await user.click(screen.getByRole("button", { name: "TV" }));
 
     expect(screen.getByRole("button", { name: "TV" })).toHaveAttribute("aria-pressed", "true");
     expect(titles()).toEqual(["Fleabag"]);
+    expect(within(screen.getByRole("main")).queryByText("TV")).not.toBeInTheDocument(); // no label needed
     expect(screen.getByRole("link", { name: "To watch 1" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Watched 0" })).toHaveAttribute("href", "/watched?type=tv");
-    expect(screen.getByTestId("where")).toHaveTextContent("/movies?type=tv");
+    expect(screen.getByRole("link", { name: "Watched 0" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Add a TV show" })).toHaveAttribute("href", "/add?type=tv");
+
+    unmount();
+    renderAt();
+    expect(titles()).toEqual(["Fleabag"]);
+  });
+
+  it("keeps the filter when switching, except for a genre", async () => {
+    const user = userEvent.setup();
+    renderAt();
+    await user.click(screen.getByRole("button", { name: "Under 2 hours" }));
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(titles()).toEqual(["Citizen Kane", "Good Morning", "Fleabag"]);
+
+    await screen.findByText("2016 · 26m · Comedy");
+    await user.click(screen.getByRole("button", { name: "Genre ▾" }));
+    await user.click(screen.getByRole("menuitem", { name: "Comedy" }));
+    expect(titles()).toEqual(["Good Morning", "Fleabag"]);
+    await user.click(screen.getByRole("button", { name: "Films" }));
+    expect(titles()).toHaveLength(3);
   });
 
   it("searches titles", async () => {
@@ -261,6 +294,7 @@ describe("To watch", () => {
   });
 
   describe("Watching now", () => {
+    beforeEach(() => localStorage.setItem("watchlist.view", "all"));
     const section = () => within(screen.getByRole("region", { name: "WATCHING NOW · 2" }));
 
     it("lists films and shows being watched, first started first, and not under Up next", () => {
@@ -270,8 +304,19 @@ describe("To watch", () => {
       expect(cards).toHaveLength(2);
       expect(cards[0]).toHaveTextContent("Slow HorsesTV2022Since 15 Apr 2023");
       expect(cards[1]).toHaveTextContent("HeatFILM1995 · 2h 50mSince 16 Apr 2023");
-      expect(screen.getByRole("heading", { name: "UP NEXT · 3" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "To watch 4" })).toBeInTheDocument(); // the films
+      expect(screen.getByRole("heading", { name: "UP NEXT · 4" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "To watch 6" })).toBeInTheDocument();
+    });
+
+    it("follows the All / Films / TV switch", async () => {
+      const user = userEvent.setup();
+      movies = [...initial, heat];
+      renderAt();
+      await user.click(screen.getByRole("button", { name: "Films" }));
+      const card = screen.getByRole("region", { name: "WATCHING NOW · 1" });
+      expect(card).toHaveTextContent("Heat1995"); // no FILM label
+      await user.click(screen.getByRole("button", { name: "TV" }));
+      expect(screen.queryByText(/WATCHING NOW/)).not.toBeInTheDocument();
     });
 
     it("is narrowed by the search, but not by the filters", async () => {

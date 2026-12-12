@@ -86,7 +86,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Watchlist" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /To watch/ })).toHaveAttribute("aria-current", "page");
     expect(await screen.findByRole("link", { name: /Alien/ })).toBeInTheDocument();
-    expect(screen.queryByText("Severance")).not.toBeInTheDocument(); // TV is behind the Films/TV switch
+    expect(screen.getByRole("link", { name: /Severance/ })).toBeInTheDocument();
   });
 
   it("renders the Add page and its TMDB search without looping", async () => {
@@ -114,7 +114,7 @@ describe("Signing in", () => {
     const user = userEvent.setup();
     open("/");
     expect(screen.getByText("SAM & MAYA")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Add a film" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add a film or TV show" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     await user.click(await screen.findByRole("button", { name: "Continue with Google" }));
@@ -122,14 +122,14 @@ describe("Signing in", () => {
 
     become(maya);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.getByRole("link", { name: "Add a film" })).toHaveAttribute("href", "/add");
+    expect(screen.getByRole("link", { name: "Add a film or TV show" })).toHaveAttribute("href", "/add");
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 
   it("shows neither while finding out who's signed in", () => {
     fake.session = { ...visitor, loading: true };
     open("/");
-    expect(screen.queryByRole("link", { name: "Add a film" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add a film or TV show" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 

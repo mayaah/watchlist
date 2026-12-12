@@ -1,18 +1,17 @@
-import { useNavigate } from "react-router";
-import { useMediaType } from "../hooks/useMediaType";
+import { useNavigate, useSearchParams } from "react-router";
+import { useListView } from "../hooks/useListView";
 import { useMember } from "../hooks/useMember";
 import { useMovies } from "../hooks/useMovies";
 import { createMovie } from "../services/movies";
 import FilmForm from "./form/FilmForm";
 import { toFormValues, toMovieInput } from "./form/movieFormValues";
 
-/** To watch, showing films or TV. */
-const listFor = (type: string) => (type === "tv" ? "/movies?type=tv" : "/movies");
-
-/** Add a film or show (`/add`, or `/add?type=tv` from the TV list). */
+/** Add a film or show (`/add`, or `/add?type=tv` when the list shows TV only). */
 export default function AddFilm() {
   const navigate = useNavigate();
-  const [type] = useMediaType();
+  const [params] = useSearchParams();
+  const type = params.get("type") === "tv" ? "tv" : "movie";
+  const [view, setView] = useListView();
   const { person } = useMember();
   const { movies } = useMovies();
 
@@ -22,10 +21,11 @@ export default function AddFilm() {
       submitLabel="Add to watchlist"
       initialValues={toFormValues(undefined, type)}
       warnAbout={movies}
-      cancelTo={{ to: listFor(type) }}
+      cancelTo={{ to: "/movies" }}
       onSubmit={async (values) => {
         await createMovie({ ...toMovieInput(values), addedBy: person ?? undefined });
-        navigate(listFor(values.type));
+        if (view !== "all") setView(values.type); // so the list shows what was just added
+        navigate("/movies");
       }}
     />
   );

@@ -1,4 +1,4 @@
-import type { MediaType, Movie } from "../types";
+import type { ListView, MediaType, Movie } from "../types";
 
 export interface MonthGroup {
   /** e.g. "DECEMBER 2026" */
@@ -38,12 +38,16 @@ const countLabel = (n: number, type: MediaType) =>
   `${n} ${type === "tv" ? "SHOW" : "FILM"}${n === 1 ? "" : "S"}`;
 
 /**
- * "4 FILMS · 7H 54M WATCHED TOGETHER". For TV only the count: a show's
+ * "4 FILMS · 7H 54M WATCHED TOGETHER". With TV only the count: a show's
  * runtime is one episode, so adding them up would be misleading.
  */
-export function watchedSummary(watched: Movie[], type: MediaType): string {
-  const count = countLabel(watched.length, type);
-  if (type === "tv") return count;
+export function watchedSummary(watched: Movie[], view: ListView): string {
+  if (view === "all") {
+    const shows = watched.filter((movie) => movie.type === "tv").length;
+    return `${countLabel(watched.length - shows, "movie")} · ${countLabel(shows, "tv")}`;
+  }
+  const count = countLabel(watched.length, view);
+  if (view === "tv") return count;
 
   const minutes = watched.reduce((sum, movie) => sum + (movie.runtime ?? 0), 0);
   const hours = Math.floor(minutes / 60);

@@ -123,7 +123,7 @@ src/
     auth.ts              Google sign-in, and which member is signed in
     tmdb.ts              all TMDB calls (search, details, where to watch), cached
   hooks/                 live database subscriptions, who's signed in, TMDB names,
-                         and the Films/TV choice (kept in the URL as ?type=tv)
+                         and the sort order and All/Films/TV choice (remembered per device)
   utils/                 pure helpers: filters, sorting, dates, duplicates,
                          streaming offers and services, YouTube links
   components/

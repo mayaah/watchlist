@@ -10,7 +10,6 @@ export default function DuplicateNotice({ movie }: { movie: Movie }) {
   const watching = isWatching(movie);
   const time = movie.watchedDate ?? (watching ? movie.watchingSince : addedAt(movie.key));
   const date = time === undefined ? undefined : addedDay(time);
-  const list = watched ? "/watched" : "/movies";
 
   return (
     <div role="status" className="flex items-start gap-2.5 rounded-xl border border-warn-line bg-warn-bg py-3 pr-3 pl-3.5 text-warn-fg">
@@ -25,7 +24,7 @@ export default function DuplicateNotice({ movie }: { movie: Movie }) {
       </span>
       <Link
         to={`/movie/${movie.key}`}
-        state={{ from: movie.type === "tv" ? `${list}?type=tv` : list }}
+        state={{ from: watched ? "/watched" : "/movies" }}
         aria-label={`View ${movie.title}`}
         className="-my-3 -mr-1.5 flex h-11 flex-none items-center px-1.5 text-sm font-bold underline"
       >

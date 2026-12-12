@@ -68,6 +68,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -217,16 +218,29 @@ describe("Add", () => {
     expect(createMovie).toHaveBeenCalledWith(expect.objectContaining({ trailerUrl: "https://www.youtube.com/embed/abc" }));
   });
 
-  it("opens on TV from the TV list, and returns there", async () => {
+  it("opens on TV from the TV list", async () => {
     const user = userEvent.setup();
     open("/add?type=tv");
     expect(screen.getByRole("radio", { name: "TV" })).toBeChecked();
     expect(screen.getByPlaceholderText("Search for a TV show")).toBeInTheDocument();
     expect(screen.getByLabelText("EPISODE (MINS)")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/movies?type=tv");
+    expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/movies");
     await user.type(screen.getByLabelText("TITLE"), "Show");
     await user.click(screen.getByRole("button", { name: "Add to watchlist" }));
-    expect(await screen.findByTestId("where")).toHaveTextContent("/movies?type=tv");
+    expect(await screen.findByTestId("where")).toHaveTextContent("/movies");
+  });
+
+  it.each([
+    ["movie", "tv"], // switches, so the new show is on screen
+    ["all", "all"],
+  ])("after adding a show, a list set to %s is set to %s", async (before, after) => {
+    const user = userEvent.setup();
+    localStorage.setItem("watchlist.view", before);
+    open("/add?type=tv");
+    await user.type(screen.getByLabelText("TITLE"), "Show");
+    await user.click(screen.getByRole("button", { name: "Add to watchlist" }));
+    await screen.findByTestId("where");
+    expect(localStorage.getItem("watchlist.view")).toBe(after);
   });
 
   it("adds and removes genres, keeping film and TV genres apart", async () => {
